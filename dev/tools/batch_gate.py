@@ -65,6 +65,8 @@ def inspect_item(root, item):
             mask_file = layer.get("mask")
             if category!="hair" and layer["role"]!="rear" and not mask_file:
                 raise ValueError("tint mask required")
+            if mask_file and (category=="hair" or layer["role"]=="rear"):
+                raise ValueError("fixed-color layer must not have a mask")
             if mask_file:
                 mask = rgba(safe_file(root, mask_file))
                 if mask.shape!=art.shape:

@@ -13,13 +13,25 @@ test('old data defaults to no dress and keeps separates',()=>{const s=decodeWear
 test('malformed saves normalize safely',()=>{const s=decodeWear({dress:{visible:true,previous:{top:'bad',bottom:false},design:99,pattern:99},top:{visible:true},bottom:{visible:true}});assert.equal(s.top.visible,false);assert.equal(s.bottom.visible,false);assert.equal(s.dress.design,0);assert.equal(s.dress.pattern,0);applyWear(s,'dress',{visible:false});assert.equal(s.top.visible,true);assert.equal(s.bottom.visible,false);assert.equal(decodeWear([]).dress.visible,false)});
 test('legacy state with no dress still works',()=>{const s={top:{visible:true},bottom:{visible:true}};applyWear(s,'top',{design:1,visible:true});assert.equal(s.top.design,1);assert.equal(s.bottom.visible,true);assert.equal(normalizeWear(s),s)});
 
-test('dress registration stays hidden without assets and uses one draw slot per category',()=>{
- const register=vm.runInNewContext(source.slice(source.indexOf('function registerDresses('),source.indexOf('let allLayers='))+';registerDresses');
- const order=['base.png','bottom_01_art.png','top_01_art.png','acc.png'],groups={},variants={},names={},positions={},labels={};
- register([],order,groups,variants,names,positions,labels);assert.equal(groups.dress,undefined);
- register([{label:'候補A',art:'dress_01_art.png',origin:[280,451]},{label:'候補B',art:'dress_02_art.png',origin:[280,451]}],order,groups,variants,names,positions,labels);
- assert.equal(order.join(','),'base.png,bottom_01_art.png,top_01_art.png,dress_01_art.png,acc.png');
- assert.equal(variants.dress.length,2);assert.equal(groups.dress.length,1);assert.equal(labels.dress[1],'候補B');assert.equal(positions['dress_01_art.png'][1],451);
+const configCode=source.slice(source.indexOf('const clothingCatalog ='),source.indexOf('const {groups,variants,positions,closetLabels,tintLayers,allLayers,order,slotMap,names}='));
+const {clothingCatalog,buildCatalog,resolveDrawLayer}=vm.runInNewContext(configCode+';({clothingCatalog,buildCatalog,resolveDrawLayer})');
+test('legacy IDs and order remain stable',()=>{
+ const c=clothingCatalog.categories;
+ assert.equal(c.top.map(x=>x.id).join(','),'T01,T02');
+ assert.equal(c.bottom.map(x=>x.id).join(','),'B01,B02');
+ assert.equal(c.shoes.map(x=>x.id).join(','),'S01,S02');
+ assert.equal(c.wrist[0].id,'W01');assert.equal(c.hair[0].id,'H01');assert.equal(c.dress[0].id,'D01');
+ const b=buildCatalog(clothingCatalog);
+ const s=Object.fromEntries(Object.keys(c).map(k=>[k,{visible:k!=='dress',design:0}]));
+ assert.equal(b.order.map(x=>resolveDrawLayer(x,b.slotMap,clothingCatalog,s)?.name).filter(Boolean).join(','),'tail_left.png,tail_right.png,base.png,shoes_01_left.png,shoes_01_right.png,bottom_01_art.png,top_01_art.png,acc_01_left.png,acc_01_right.png,lock_left.png,lock_right.png,bangs.png,bow_left.png,bow_right.png,charm_left.png,charm_right.png');
+});
+test('new variant uses its own layers without changing old indices',()=>{
+ const c=copy(clothingCatalog);c.categories.dress.push({id:'D02',label:'test',layers:[{role:'front',art:'dress_02_art.png',origin:[0,0],tint:true}]});
+ const b=buildCatalog(c),s={dress:{visible:true,design:1}};
+ assert.equal(resolveDrawLayer('dress:rear',b.slotMap,c,s),null);
+ assert.equal(resolveDrawLayer('dress:front',b.slotMap,c,s).name,'dress_02_art.png');
+ assert.equal(c.categories.dress[0].id,'D01');
+ c.categories.dress[1].id='D01';assert.throws(()=>buildCatalog(c));
 });
 test('recommended coordinates switch between dresses and separates',()=>{
  const applyCoordinate=vm.runInNewContext(source.slice(source.indexOf('function applyCoordinate('),source.indexOf('for(const [i,d] of dressCatalog.entries())'))+';applyCoordinate',{applyWear});
