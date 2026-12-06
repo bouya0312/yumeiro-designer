@@ -12,3 +12,17 @@ test('saved dress retains previous visibility across JSON round trip',()=>{const
 test('old data defaults to no dress and keeps separates',()=>{const s=decodeWear({top:{visible:false,design:1,color:'#ed85ba',pattern:1},bottom:{visible:true,design:1}});assert.equal(s.dress.visible,false);assert.equal(s.top.visible,false);assert.equal(s.top.design,1);assert.equal(s.top.color,'#ed85ba');assert.equal(s.bottom.design,1)});
 test('malformed saves normalize safely',()=>{const s=decodeWear({dress:{visible:true,previous:{top:'bad',bottom:false},design:99,pattern:99},top:{visible:true},bottom:{visible:true}});assert.equal(s.top.visible,false);assert.equal(s.bottom.visible,false);assert.equal(s.dress.design,0);assert.equal(s.dress.pattern,0);applyWear(s,'dress',{visible:false});assert.equal(s.top.visible,true);assert.equal(s.bottom.visible,false);assert.equal(decodeWear([]).dress.visible,false)});
 test('legacy state with no dress still works',()=>{const s={top:{visible:true},bottom:{visible:true}};applyWear(s,'top',{design:1,visible:true});assert.equal(s.top.design,1);assert.equal(s.bottom.visible,true);assert.equal(normalizeWear(s),s)});
+
+test('dress registration stays hidden without assets and uses one draw slot per category',()=>{
+ const register=vm.runInNewContext(source.slice(source.indexOf('function registerDresses('),source.indexOf('let allLayers='))+';registerDresses');
+ const order=['base.png','bottom_01_art.png','top_01_art.png','acc.png'],groups={},variants={},names={},positions={},labels={};
+ register([],order,groups,variants,names,positions,labels);assert.equal(groups.dress,undefined);
+ register([{label:'候補A',art:'dress_01_art.png',origin:[280,451]},{label:'候補B',art:'dress_02_art.png',origin:[280,451]}],order,groups,variants,names,positions,labels);
+ assert.equal(order.join(','),'base.png,bottom_01_art.png,top_01_art.png,dress_01_art.png,acc.png');
+ assert.equal(variants.dress.length,2);assert.equal(groups.dress.length,1);assert.equal(labels.dress[1],'候補B');assert.equal(positions['dress_01_art.png'][1],451);
+});
+test('recommended coordinates switch between dresses and separates',()=>{
+ const applyCoordinate=vm.runInNewContext(source.slice(source.indexOf('function applyCoordinate('),source.indexOf('for(const [i,d] of dressCatalog.entries())'))+';applyCoordinate',{applyWear});
+ const s=fresh();s.hair.visible=false;applyCoordinate(s,{dress:0});assert.equal(s.dress.visible,true);assert.equal(s.top.visible,false);assert.equal(s.bottom.visible,false);
+ applyCoordinate(s,{top:1,bottom:1});assert.equal(s.dress.visible,false);assert.equal(s.top.visible,true);assert.equal(s.bottom.visible,true);assert.equal(s.hair.visible,false);
+});

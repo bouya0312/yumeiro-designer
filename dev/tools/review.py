@@ -105,6 +105,8 @@ def review_cases(config):
     ]
     for choices in product(*options):
         design = dict(zip(config['groups'], choices))
+        if design.get('dress') is not None and (design.get('top') is not None or design.get('bottom') is not None):
+            continue
         label = 'wear-' + '-'.join('off' if v is None else str(v + 1) for v in choices)
         yield label, {
             key: {'visible': value is not None, 'design': value or 0}
@@ -119,6 +121,11 @@ def review_cases(config):
             key: {'design': design, 'color': color, 'pattern': pattern}
             for key, design in [('top', top), ('bottom', bottom)]
         }
+
+    if 'dress' in config['variants']:
+        for dress, color, pattern in product(range(len(config['variants']['dress'])), (None, '#f7f7f7', '#7184dd'), range(len(config['patterns']))):
+            label = f'dress-{dress + 1}-{color or "original"}-{pattern}'.replace('#', '')
+            yield label, {'dress': {'visible': True, 'design': dress, 'color': color, 'pattern': pattern}}
 
 
 def contact_sheet(frames, path, cell=(180, 360)):
