@@ -23,12 +23,18 @@ jobs:
           node-version: '24'
       - run: python -m pip install -r dev/tools/requirements.txt
       - run: python -m playwright install --with-deps chromium
-      - run: python -m unittest discover -s dev/tests -p test_batch_gate.py
+      - run: python -m unittest discover -s dev/tests -p 'test_batch*.py'
       - run: node --test dev/tests/wear-rules.test.cjs
       - run: python dev/tools/stage_pages.py "$RUNNER_TEMP/yumeiro-pages"
       - run: python dev/tools/review.py --dev "$RUNNER_TEMP/yumeiro-pages"
       - run: python dev/tools/smoke_game.py "$RUNNER_TEMP/yumeiro-pages"
       - run: python dev/tools/dress_game.py "$RUNNER_TEMP/yumeiro-pages"
+      - name: Compare approved v0.15.0 renderer
+        run: |
+          git fetch --no-tags --depth=1 origin 9b4267ca8e061866b5a9df56d2ee532548dd9250
+          mkdir "$RUNNER_TEMP/v015"
+          git archive 9b4267ca8e061866b5a9df56d2ee532548dd9250 dev | tar -x -C "$RUNNER_TEMP/v015"
+          python dev/tools/compare_render.py "$RUNNER_TEMP/v015/dev" "$RUNNER_TEMP/yumeiro-pages"
       - name: Verify reproducible B5 artwork
         run: |
           originals=dev/asset-sources/b4

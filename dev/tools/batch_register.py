@@ -1,0 +1,94 @@
+"""Append validated clothing to a disposable staging copy, never the live checkout."""
+import argparse
+import hashlib
+import json
+import shutil
+from pathlib import Path
+from batch_gate import inspect_batch, safe_file
+
+PREFIX = "const clothingCatalog = "
+SUFFIX = ";\nfunction buildCatalog("
+
+def read_catalog(script):
+    before, sep, rest = script.partition(PREFIX)
+    if not sep or rest.count(SUFFIX)!=1:
+        raise ValueError("catalog anchors missing")
+    raw, after = rest.split(SUFFIX,1)
+    return before,json.loads(raw),after
+
+def digest(path):
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+def fingerprint(root,item):
+    paths=[*item["sources"],item["thumbnail"]]
+    for l in item["layers"]:
+        paths.append(l["art"])
+        if l.get("mask"): paths.append(l["mask"])
+    return {p:digest(safe_file(root,p)) for p in sorted(set(paths))}
+
+def prepare(dev,manifest_path,output,review_path=None):
+    dev=dev.resolve();output=output.resolve()
+    if output.exists() or output.is_relative_to(dev.parent):
+        raise ValueError("output must be a new directory outside source checkout")
+    root=manifest_path.resolve().parent
+    manifest=json.loads(manifest_path.read_text(encoding="utf-8"))
+    report=inspect_batch(root,manifest)
+    before,catalog,after=read_catalog((dev/"js/game.js").read_text(encoding="utf-8"))
+    if catalog["schema"]!=1: raise ValueError("unsupported catalog")
+    known={i["id"] for items in catalog["categories"].values() for i in items}
+    if known.intersection(i["id"] for i in manifest["items"]):
+        raise ValueError("candidate ID already registered")
+    reviews=json.loads(review_path.read_text(encoding="utf-8")) if review_path else {}
+    files={}
+    registered=[]
+    for item,result in zip(manifest["items"],report["items"]):
+        if result["errors"]: continue
+        ident=item["id"];category=item["category"]
+        if review_path:
+            verdict=reviews.get(ident,{})
+            if verdict.get("verdict")!="pass" or verdict.get("files")!=fingerprint(root,item):
+                continue
+            # Evidence is checked for existence and hash, not judged by this script.
+            evidence=verdict.get("evidence",{})
+            if not isinstance(evidence,dict) or not evidence or any(digest(safe_file(root,p))!=h for p,h in evidence.items()):
+                continue
+        items=catalog["categories"][category]
+        index=len(items)
+        entry={"id":ident,"label":item["label"],"layers":[]}
+        for l in item["layers"]:
+            art=ident.lower()+"_"+l["role"]+".png"
+            tint=bool(l.get("mask"))
+            entry["layers"].append({"role":l["role"],"art":art,"origin":l["origin"],"tint":tint})
+            files["assets/layers/"+art]=safe_file(root,l["art"])
+            if tint: files["assets/layers/"+art[:-4]+"_tintmask.png"]=safe_file(root,l["mask"])
+        files[f"assets/thumbnails/{category}{index}.png"]=safe_file(root,item["thumbnail"])
+        items.append(entry)
+        registered.append({"id":ident,"category":category,"index":index,"files":fingerprint(root,item)})
+    if not registered: raise ValueError("no eligible candidates")
+    for name in files:
+        if (dev/name).exists(): raise ValueError("existing asset collision: "+name)
+    try:
+        output.mkdir(parents=True,exist_ok=False)
+        for directory in ("assets","css","js"): shutil.copytree(dev/directory,output/directory)
+        shutil.copy2(dev/"index.html",output/"index.html")
+        for name,src in files.items(): shutil.copy2(src,output/name)
+        script=before+PREFIX+json.dumps(catalog,ensure_ascii=False,indent=2)+SUFFIX+after
+        # Isolate localStorage from formal and public preview.
+        script=script.replace("const key='mira-v120';","const key='mira-batch-local';")
+        (output/"js/game.js").write_text(script,encoding="utf-8")
+        (output/"batch-registration.json").write_text(json.dumps({"mode":"reviewed-staging" if review_path else "unreviewed-local-only","registered":registered,"preflight":report},ensure_ascii=False,indent=2),encoding="utf-8")
+    except Exception:
+        shutil.rmtree(output,ignore_errors=True)
+        raise
+    return registered
+
+def main():
+    p=argparse.ArgumentParser(description=__doc__)
+    p.add_argument("manifest",type=Path)
+    p.add_argument("output",type=Path)
+    p.add_argument("--dev",type=Path,default=Path(__file__).resolve().parents[1])
+    p.add_argument("--review",type=Path)
+    a=p.parse_args()
+    print(json.dumps(prepare(a.dev,a.manifest,a.output,a.review),ensure_ascii=False))
+
+if __name__=="__main__": main()
