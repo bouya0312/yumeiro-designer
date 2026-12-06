@@ -26,6 +26,7 @@ jobs:
       - run: node --test dev/tests/wear-rules.test.cjs
       - run: python dev/tools/stage_pages.py "$RUNNER_TEMP/yumeiro-pages"
       - run: python dev/tools/review.py --dev "$RUNNER_TEMP/yumeiro-pages"
+      - run: python dev/tools/smoke_game.py "$RUNNER_TEMP/yumeiro-pages"
       - uses: actions/upload-artifact@v4
         with:
           name: yumeiro-development-pages

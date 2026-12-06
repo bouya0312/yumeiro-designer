@@ -80,9 +80,8 @@ def validate(dev, config):
                 errors.append(f'{name}: mask size {mask.size} differs from art {art.size}')
                 continue
             rgba = np.asarray(mask)
-            # Canvas reads the red channel after drawing onto transparent black.
-            red = rgba[:, :, 0].astype(np.uint16)
-            coverage = (red * rgba[:, :, 3] + 127) // 255
+            # The game reads red from Canvas ImageData. Fully transparent pixels read as zero.
+            coverage = np.where(rgba[:, :, 3] > 0, rgba[:, :, 0], 0)
             if not np.any(coverage) or not np.any(coverage == 0):
                 errors.append(f'{name}: mask must have covered and excluded pixels')
             outside = np.count_nonzero((coverage > 0) & (alpha == 0))
