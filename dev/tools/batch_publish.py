@@ -56,6 +56,13 @@ def verify(stage,registered):
             page.locator("#designs button").last.click()
             assert page.evaluate("k=>!state[k].visible",k)
             if k=="dress": assert page.evaluate("state.top.visible&&state.bottom.visible")
+        accepted={item["id"] for item in registered}
+        if {"T03","B03"}.issubset(accepted):
+            page.locator("#coordinateSets").get_by_role("button",name="リボン＆レースコーデ",exact=True).click()
+            assert page.evaluate("""() => ['top','bottom'].map(k=>clothingCatalog.categories[k][state[k].design].id).join(',')==='T03,B03' && state.top.visible && state.bottom.visible""")
+        if "D02" in accepted:
+            page.locator("#coordinateSets").get_by_role("button",name="クラシカルプリンセスワンピースコーデ",exact=True).click()
+            assert page.evaluate("""() => clothingCatalog.categories.dress[state.dress.design].id==='D02' && state.dress.visible && !state.top.visible && !state.bottom.visible""")
         if errors: raise ValueError(str(errors))
         print("All registered candidate browser checks passed.")
 

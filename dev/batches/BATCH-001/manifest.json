@@ -1,0 +1,64 @@
+{
+  "items": [
+    {
+      "id": "T03",
+      "category": "top",
+      "label": "リボンパフスリーブブラウス",
+      "sources": [
+        "T03/source.png"
+      ],
+      "thumbnail": "T03/thumb.png",
+      "layers": [
+        {
+          "role": "front",
+          "art": "T03/art.png",
+          "mask": "T03/mask.png",
+          "origin": [
+            315,
+            455
+          ]
+        }
+      ]
+    },
+    {
+      "id": "B03",
+      "category": "bottom",
+      "label": "レースフレアスカート",
+      "sources": [
+        "B03/source.png"
+      ],
+      "thumbnail": "B03/thumb.png",
+      "layers": [
+        {
+          "role": "front",
+          "art": "B03/art.png",
+          "mask": "B03/mask.png",
+          "origin": [
+            280,
+            835
+          ]
+        }
+      ]
+    },
+    {
+      "id": "D02",
+      "category": "dress",
+      "label": "クラシカルプリンセスワンピース",
+      "sources": [
+        "D02/source.png"
+      ],
+      "thumbnail": "D02/thumb.png",
+      "layers": [
+        {
+          "role": "front",
+          "art": "D02/art.png",
+          "mask": "D02/mask.png",
+          "origin": [
+            188,
+            465
+          ]
+        }
+      ]
+    }
+  ]
+}

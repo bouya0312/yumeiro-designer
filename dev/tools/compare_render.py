@@ -1,11 +1,8 @@
 """Compare decoded RGBA output against the approved v0.15.0 renderer."""
 import argparse
 import os
-import base64
 from pathlib import Path
-from io import BytesIO
 from itertools import product
-from PIL import Image, ImageChops
 from playwright.sync_api import sync_playwright
 from review import serve, SIZE
 
@@ -27,13 +24,20 @@ def run(old,new):
         for page,url in zip(pages,(old_url,new_url)):
             page.goto(url);page.wait_for_function("!document.querySelector('#gate').disabled",timeout=30000)
         for index,patches in enumerate(cases(),1):
-            frames=[]
+            fingerprints=[]
             for page in pages:
-                data=page.evaluate("""patches=>{state=fresh();for(const [k,p] of Object.entries(patches))applyWear(state,k,p);draw();return canvas.toDataURL('image/png').split(',')[1]}""",patches)
-                frames.append(Image.open(BytesIO(base64.b64decode(data))).convert("RGBA"))
-            assert all(im.size==SIZE for im in frames)
-            diff=ImageChops.difference(*frames)
-            if any(channel.getbbox() for channel in diff.split()):
+                size, digest=page.evaluate("""async patches=>{
+                    state=fresh();
+                    for(const [key,patch] of Object.entries(patches))applyWear(state,key,patch);
+                    draw();
+                    const {width,height}=canvas;
+                    const rgba=ctx.getImageData(0,0,width,height).data;
+                    const hash=await crypto.subtle.digest('SHA-256',rgba);
+                    return [[width,height],Array.from(new Uint8Array(hash))];
+                }""",patches)
+                assert tuple(size)==SIZE
+                fingerprints.append(digest)
+            if fingerprints[0]!=fingerprints[1]:
                 raise AssertionError(f"RGBA difference case {index}: {patches}")
         print(f"{index} existing outfit render cases are pixel-identical.")
 

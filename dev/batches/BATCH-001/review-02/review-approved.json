@@ -1,0 +1,136 @@
+{
+  "T03": {
+    "verdict": "pass",
+    "files": {
+      "T03/art.png": "eed2e323f0308d03e246d6ce85e52e7de543e28cb6e03ea6db91483cbfd15191",
+      "T03/mask.png": "cce5c0d958554c20c7f6181c11bf451ac0f91bbf65550d84504a3ddece617b1c",
+      "T03/source.png": "f57ee4be15f4ba8c5c83a61b294ec35579baa16341f74db585d4c71f2f145e9d",
+      "T03/thumb.png": "3ce6ba1ee12f3f9fd7e0fc9cd37520f1ea65f4a70165bc2f92b5dec18d7a2974"
+    },
+    "metadata": "620fbe525063f8f199d14388f723f132120b043141edf5739f77f2e82d237a17",
+    "engine": "d914679f52fca6189075284a76e3c7b33c7a4828547594e6147fa6627a5dae32",
+    "attempt": 2,
+    "reviewer": "Codex",
+    "notes": "首元、肩、脇、袖口、腰と髪の重なりを確認。リボン・カフスの色と柄が均一につながり、アイボリーの生地、レースと金具を保持。",
+    "evidence": {
+      "review-02/T03/dark.png": "cc5d573432279792706d1d86d718e3acf3a9193a0f6e3c3787addfe27e32aad4",
+      "review-02/T03/detail-feet.png": "927aed77e99f7585e02f5986a2c887ca00e864c3ef1f65f7c0b90ae7b8c15560",
+      "review-02/T03/detail-hair.png": "4b50683c0af2d72280e9dd3b1e43c4a04bfaf02d79d2d3c83a828097546ca543",
+      "review-02/T03/detail-hem.png": "4678c914016830b53f42e5d7d862df52e4df2fae13a993321e1a54ca982a9e44",
+      "review-02/T03/detail-neck-shoulders.png": "6201857f0d904e9137f1f438de3c09d924674cec6f453ecb03afebc892ea4cd6",
+      "review-02/T03/detail-sleeves.png": "2188af6a02df6ea41def9c9b23c83dc2a6b1085cd676e6e8bfb657e85cbf373f",
+      "review-02/T03/detail-waist.png": "f9edd5c6f7dddf5e868ee6a77f8c77ac2994a1f2f2985abaa3ada20cbb385650",
+      "review-02/T03/light.png": "2365717af27866e4a9bfd6fd985b6500647ef5dcb4fb5af9d0ce19fab3b6e0d5",
+      "review-02/T03/original.png": "9195106226fd674ecf720b888028b02ccc5df0dd1fa76a64360f68ef8fd9efc4",
+      "review-02/T03/pattern-1.png": "f40f6913f90304625513d1ae279d1df7040d8853a9535cc32b114c71b47772a9",
+      "review-02/T03/pattern-2.png": "afbf68e374b70e4e162d2180d76cbd2d8c4df2808bd75114f92a97081589c4bc",
+      "review-02/T03/pattern-3.png": "4add85c8df0a9f9c8c40694d30b037218700a0515fb93aa655d7fb7247bdfe17",
+      "review-02/T03/pattern-4.png": "595884bef292496cfac02d4cfe287c428ee1b035acd8bdbc0658090afde2224a",
+      "review-02/T03/pattern-5.png": "8e91e06df1d272dea992d7dd40f580369e6c46c66b8cffe25e05360d96927f31",
+      "review-02/T03/sheet-382c45.png": "c845f60629e5e26939d7234f230ae78d33fa15054326b07ad521aba477f6fb0c",
+      "review-02/T03/sheet-c9e9f4.png": "0708aae60b215d6c589fe76d5792371ed8160ebf17dd293c70314daaad13fef1",
+      "review-02/T03/sheet-ffffff.png": "347fda6e9e58f0b01126d1ae1ecb0129d3790ec3b3c7c50956ff8c0edf199c22",
+      "review-02/T03/with-bottom-0.png": "9195106226fd674ecf720b888028b02ccc5df0dd1fa76a64360f68ef8fd9efc4",
+      "review-02/T03/with-bottom-1.png": "77640b439315548631a9e3987bb065f7267563ed8adb23a96e3eeaee3ed7274d",
+      "review-02/T03/with-bottom-2.png": "1c502c131354f5ca675c21176dc6b6d9dfdc755209ad1fedba69cb43642e664c",
+      "review-02/T03/with-shoes-0.png": "9195106226fd674ecf720b888028b02ccc5df0dd1fa76a64360f68ef8fd9efc4",
+      "review-02/T03/with-shoes-1.png": "23fc90ff3a363f83a864cb4060c2ba99bedbf243a7810e53015dced6ecd8c2b7"
+    },
+    "checks": {
+      "style": "pass",
+      "fit": "pass",
+      "layering": "pass",
+      "fixed_colors": "pass",
+      "thumbnail": "pass"
+    }
+  },
+  "B03": {
+    "verdict": "pass",
+    "files": {
+      "B03/art.png": "229c26409966f894688bd2df5f9a48aadf11bc01a001a1a07666a0825762e180",
+      "B03/mask.png": "5412b3a3cd06bcd83ae538a7d60c89669d7a9803e971e47d2071b4581cdfa2b1",
+      "B03/source.png": "adf7d3e2ac9915ad3a475fd62f5ec6410a5a18778579d80fae561ccc79c01409",
+      "B03/thumb.png": "9b3d51a7b787e22db94f1ae5043bb673891f1eb0b2e4dfd75318bbcda68605a9"
+    },
+    "metadata": "2b19eb4bdcd663ca124a90f235575580d218ff4057adb95b8c1439eae1b57b02",
+    "engine": "d914679f52fca6189075284a76e3c7b33c7a4828547594e6147fa6627a5dae32",
+    "attempt": 2,
+    "reviewer": "Codex",
+    "notes": "腰の重なりとフレア裾を確認。ローズの布地に色・柄が入り、明色のレース、縁飾りと輪郭を保持。",
+    "evidence": {
+      "review-02/B03/dark.png": "8545bc1023e0c54852c84acf64f1570142286f407dea8f20237945b821bcce5d",
+      "review-02/B03/detail-feet.png": "927aed77e99f7585e02f5986a2c887ca00e864c3ef1f65f7c0b90ae7b8c15560",
+      "review-02/B03/detail-hair.png": "bb290f489d42adcf80a94335848ae43a02aa4a9f994880186650ef54d121f359",
+      "review-02/B03/detail-hem.png": "a30737eb6df99acb10deeb92db6e7e29bcc878c736e31a3fef55bfe8f9b0fa02",
+      "review-02/B03/detail-neck-shoulders.png": "07f392add1e6c796ac7ba3890fd8978dcbbbce8a751d9dad35e4572955b1ad1d",
+      "review-02/B03/detail-sleeves.png": "dd698275ad34bb56c189a7dd763a4183cebe40b22299b5fc551b95154c047a0f",
+      "review-02/B03/detail-waist.png": "d8333614b53257943bd3c931fb224010e3a749f21b304c02bf18e644f1ac6a62",
+      "review-02/B03/light.png": "339e02692afea89c233f06c3c567a2999bc739acea8c0b20c25f11f6d8d303bf",
+      "review-02/B03/original.png": "681ce8c8bdc2a83a8c206327c77b13bb6db317a6c28fe2278890b2827a60ee9f",
+      "review-02/B03/pattern-1.png": "50e25f4bf8abf1bb1389fb562327a56f94c4cc23976430d22ae49d1cf3626f99",
+      "review-02/B03/pattern-2.png": "bf0e9e612296afb51cc480f73dc247db5b3074258c1021ab7081364cb5a55012",
+      "review-02/B03/pattern-3.png": "221f7f7c04c7c624ca91eb558ad8c8fe87c739a7cf17fd8523e939fc1bc5d6bf",
+      "review-02/B03/pattern-4.png": "159f4af9970d9dd0d40dccd9fa162f74ed00bf0c7abe886f81e2e73fbe90d770",
+      "review-02/B03/pattern-5.png": "48e3962332b84e8a7014b7235f8a18dcc9e543289f55bbf06e9a8289aab76919",
+      "review-02/B03/sheet-382c45.png": "bbf5f82353837bfd9d77f83498358ad11e2be55d8fa4213a8cb9439ac19a8cb6",
+      "review-02/B03/sheet-c9e9f4.png": "c47a0c3841b0703adda7560aa4252ee2eb30ad2a4e68a0d3f6c44f65a580acc8",
+      "review-02/B03/sheet-ffffff.png": "cfb504db32521f610814c05b5622f062955d114fdcc85a4acbe08b578f740ea6",
+      "review-02/B03/with-shoes-0.png": "681ce8c8bdc2a83a8c206327c77b13bb6db317a6c28fe2278890b2827a60ee9f",
+      "review-02/B03/with-shoes-1.png": "74fb99f70aa6454470cd937eb0edebf89cd3f4bf89ce4868fc46f37676398b2c",
+      "review-02/B03/with-top-0.png": "681ce8c8bdc2a83a8c206327c77b13bb6db317a6c28fe2278890b2827a60ee9f",
+      "review-02/B03/with-top-1.png": "f42e23501c3661be4854b66a218f35ff53f4c7544863570bc1c2e28627fa9c29",
+      "review-02/B03/with-top-2.png": "1c502c131354f5ca675c21176dc6b6d9dfdc755209ad1fedba69cb43642e664c"
+    },
+    "checks": {
+      "style": "pass",
+      "fit": "pass",
+      "layering": "pass",
+      "fixed_colors": "pass",
+      "thumbnail": "pass"
+    }
+  },
+  "D02": {
+    "verdict": "pass",
+    "files": {
+      "D02/art.png": "f777489aad45e8db71913d4409279fa4f0797d1b827fe02d117a41f10a36c5eb",
+      "D02/mask.png": "7d24efeb834bb7043b13767cebda160c02bcd08beb083fcdc5dd45613875bca9",
+      "D02/source.png": "6297a17fbd92177a2313d85d3a08caa35da77dfc8c8dabe8f2e1d82457eedefb",
+      "D02/thumb.png": "16f3b4b1dcdf7b38d6ee0c23170919569ae9ebc11ec5eddd87880cd354336f65"
+    },
+    "metadata": "e88d87cabb236c0c58df603ff6d700da27b56b55302181c7a3a84cf8c29272a4",
+    "engine": "d914679f52fca6189075284a76e3c7b33c7a4828547594e6147fa6627a5dae32",
+    "attempt": 2,
+    "reviewer": "Codex",
+    "notes": "首元、肩、脇、袖口、腰、段裾、髪と脚の前後関係を確認。ラベンダー布地の陰影が自然につながり、アイボリー、金具とローズ装飾を保持。",
+    "evidence": {
+      "review-02/D02/dark.png": "1fc3dacd755728128f06e72bf03e7cd2dbb24b4d47dae396ba3d4f6b9981523b",
+      "review-02/D02/detail-feet.png": "927aed77e99f7585e02f5986a2c887ca00e864c3ef1f65f7c0b90ae7b8c15560",
+      "review-02/D02/detail-hair.png": "7242bb918e4fe958aa17b7725ed2b80f01bbaf4b59ce191c7b3917115ca3d6ce",
+      "review-02/D02/detail-hem.png": "122d651f8f8b084d6c6426696b2565689d5e8eb6c5f2f46f918c590503656553",
+      "review-02/D02/detail-neck-shoulders.png": "a385c6d413ac241fea37e662cb78cecf3ba1686347c75cb0d0d128147566b1bd",
+      "review-02/D02/detail-sleeves.png": "c4be229dc1ba60a90f75cbc664310de5b4fe6ee89d5088202bdccb5e9ccd75df",
+      "review-02/D02/detail-waist.png": "73295b66966e237001759f0e1bdc82c6b3bdabfa4b9e820cffc8107fd2de7c6a",
+      "review-02/D02/light.png": "56682acb0f20aaa713f9f5bd2867438b8535735e0a2b3922ff9627b91312cc27",
+      "review-02/D02/original.png": "2439ed9368d07355ac796656bda7ff37b20a371dd884c5d7db93e0e3fe4e947a",
+      "review-02/D02/pattern-1.png": "358fb27e757bd7cd5d57df2d96b90bd8af5a56c87a6e985cd60e7b0e7af9a811",
+      "review-02/D02/pattern-2.png": "bc184b04b4ef7e86da2f223d116314d18ac660ad642e5c82306672b63b7dd09d",
+      "review-02/D02/pattern-3.png": "33448e70ab1b5c8ae6601acf21306802c8c40ad03b0185524deb9c0c2cc2c2ee",
+      "review-02/D02/pattern-4.png": "9082e653c3268803de7bcfec7af225c81d226af9130eeec383b6c6ce1be79fe5",
+      "review-02/D02/pattern-5.png": "3e669a0f38a7184e4c89a0230a23df47dea272b9073739f1a2f39107fb1f9776",
+      "review-02/D02/sheet-382c45.png": "dc21352e55271b140523acbf0fc8b18532fbeede8beca694e8ae7f1a0b7a4f7f",
+      "review-02/D02/sheet-c9e9f4.png": "def26a624805551307f2f04b953a514d8dd52d664e4323ef803751882b6340a9",
+      "review-02/D02/sheet-ffffff.png": "5df889f956072978db5c92fc604ef1b3e81db0a05dc3eef1a4fffaa2286c2588",
+      "review-02/D02/with-hair-0.png": "2439ed9368d07355ac796656bda7ff37b20a371dd884c5d7db93e0e3fe4e947a",
+      "review-02/D02/with-shoes-0.png": "2439ed9368d07355ac796656bda7ff37b20a371dd884c5d7db93e0e3fe4e947a",
+      "review-02/D02/with-shoes-1.png": "117a7c0503d67cf296690128174a59598a786e207d3b8ea64c1aaf245d0b4c78",
+      "review-02/D02/with-wrist-0.png": "2439ed9368d07355ac796656bda7ff37b20a371dd884c5d7db93e0e3fe4e947a"
+    },
+    "checks": {
+      "style": "pass",
+      "fit": "pass",
+      "layering": "pass",
+      "fixed_colors": "pass",
+      "thumbnail": "pass"
+    }
+  }
+}
