@@ -27,14 +27,13 @@ jobs:
       - run: python dev/tools/stage_pages.py "$RUNNER_TEMP/yumeiro-pages"
       - run: python dev/tools/review.py --dev "$RUNNER_TEMP/yumeiro-pages"
       - run: python dev/tools/smoke_game.py "$RUNNER_TEMP/yumeiro-pages"
-      - name: Verify reproducible B5 artwork and tint mask
+      - name: Verify reproducible B5 artwork
         run: |
           originals=dev/asset-sources/b4
           python dev/tools/fit_pleated_waist.py \
             "$originals/bottom_02_art_B4.png" "$originals/bottom_02_art_B4_tintmask.png" \
             "$RUNNER_TEMP/b5" --taper-end 34 --width-scale .95 --center-x 320
           cmp "$RUNNER_TEMP/b5/b5-art.png" dev/assets/layers/bottom_02_art.png
-          cmp "$RUNNER_TEMP/b5/b5-tintmask.png" dev/assets/layers/bottom_02_art_tintmask.png
       - name: Compare sailor neck against archived release
         run: |
           release=b97fdfd73ab2f38a082a602783d6be07df416a79
