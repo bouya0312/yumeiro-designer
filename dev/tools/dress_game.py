@@ -105,6 +105,36 @@ def exercise(page, url, output=None):
         }));
     }''')
     print(f'Color and pattern differ only inside the three tint masks: {changed}')
+    fit = page.evaluate('''() => {
+        const dress=assets['dress_01_art.png'];
+        const weight=([x,y])=>dress.mask[y*dress.w+x];
+        const navy=[[300,215],[117,720],[55,831],[135,918]];
+        const fixed=[[215,831],[227,168],[398,200],[400,61],[90,560]];
+        const base=assets['base.png'];
+        const body=scratch(1200,2400);
+        body.drawImage(base.im,base.x,base.y);
+        let exposed=0, openings=0;
+        for(const side of ['left','right']){
+            const shoe=assets['shoes_02_'+side+'.png'];
+            const stamp=scratch(shoe.w,shoe.h);
+            stamp.drawImage(shoe.im,0,0);
+            const b=body.getImageData(shoe.x,shoe.y,shoe.w,shoe.h).data;
+            const s=stamp.getImageData(0,0,shoe.w,shoe.h).data;
+            for(let y=2285-shoe.y;y<shoe.h;y++){
+                for(let x=0;x<shoe.w;x++){
+                    const alpha=(y*shoe.w+x)*4+3;
+                    if(b[alpha]>=128&&s[alpha]<128)exposed++;
+                }
+            }
+            const ankle=((2175-shoe.y)*shoe.w+62)*4+3;
+            if(b[ankle]>=128&&s[ankle]===0)openings++;
+        }
+        return {navy:navy.map(weight),fixed:fixed.map(weight),exposed,openings};
+    }''')
+    assert min(fit['navy']) >= 240 and max(fit['fixed']) == 0, fit
+    assert fit['exposed'] == 0 and fit['openings'] == 2, fit
+    print(f'Navy and fixed material samples, toe coverage and ankle openings: {fit}')
+
     rear = page.evaluate('''() => {
         const rear=assets['dress_01_rear.png'], base=assets['base.png'];
         const support=scratch(1200,2400);

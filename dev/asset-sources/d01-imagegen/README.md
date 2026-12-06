@@ -21,3 +21,13 @@ git archive f057466 dev/assets/layers | tar -x -C "$baseline"
 python dev/asset-sources/d01-imagegen/finish.py \
   "$baseline/dev/assets/layers" dev/asset-sources/d01-imagegen/s02-pair-imagegen.png /tmp/d01-s02-finished
 ```
+
+## 青地のマスクと S02 の甲の修正
+
+`retouch.py` はレースの波形と袖の境界をたどり、色替え対象の濃紺を襟・身頃・前裾の裏側まで拾う。S02 は素体の足の実測幅から甲の左右を調整し、元のストラップ開口部は保持する。元画像は `4b948ab` のレイヤー。Pillow・NumPy・SciPy が必要。
+
+```sh
+baseline=$(mktemp -d)
+git archive 4b948ab dev/assets/layers | tar -x -C "$baseline"
+python dev/asset-sources/d01-imagegen/retouch.py "$baseline/dev/assets/layers" /tmp/d01-s02-retouch
+```
