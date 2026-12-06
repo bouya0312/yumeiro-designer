@@ -105,7 +105,13 @@ def main():
     for (bottom, mode), before in original.items():
         after = current[bottom, mode]
         name = f'bottom-{bottom}-{mode}'
-        counts[name] = int(check_delta(before, after, game_bounds).sum())
+        if bottom == 2:
+            # The second skirt also changes in recovery. Compare A2 above either skirt's origin.
+            upper = (0, 0, SIZE[0], 800)
+            comparison = (before.crop(upper), after.crop(upper))
+        else:
+            comparison = (before, after)
+        counts[name] = int(check_delta(*comparison, game_bounds).sum())
         sheet = Image.new('RGB', (500, 200), '#382c45')
         links = []
         for index, (version, frame) in enumerate((('before', before), ('after', after))):
@@ -118,7 +124,7 @@ def main():
         sheet.save(args.output / f'{name}.png')
         pattern = '元色' if mode == 'original' else '青・チェック'
         rows.append(f'<section><h2>スカート {bottom}・{pattern}</h2>'
-                    f'<p>左は Ver.0.14.0／右は現行の補正 PNG</p>'
+                    f'<p>左は Ver.0.14.0／右は現行の検証版</p>'
                     f'<img src="{name}.png" alt="首元の原寸比較" width="500" height="200">'
                     f'<p>{"　".join(links)}</p></section>')
     (args.output / 'index.html').write_text(
