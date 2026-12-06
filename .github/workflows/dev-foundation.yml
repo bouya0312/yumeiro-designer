@@ -27,6 +27,14 @@ jobs:
       - run: python dev/tools/stage_pages.py "$RUNNER_TEMP/yumeiro-pages"
       - run: python dev/tools/review.py --dev "$RUNNER_TEMP/yumeiro-pages"
       - run: python dev/tools/smoke_game.py "$RUNNER_TEMP/yumeiro-pages"
+      - name: Compare sailor neck against archived release
+        run: |
+          release=b97fdfd73ab2f38a082a602783d6be07df416a79
+          git fetch --no-tags --depth=1 origin "$release"
+          mkdir "$RUNNER_TEMP/yumeiro-release"
+          git archive "$release" dev | tar -x -C "$RUNNER_TEMP/yumeiro-release"
+          python dev/tools/audit_sailor_neck.py \
+            "$RUNNER_TEMP/yumeiro-release/dev" "$RUNNER_TEMP/yumeiro-pages/a2-review"
       - uses: actions/upload-artifact@v4
         with:
           name: yumeiro-development-pages
