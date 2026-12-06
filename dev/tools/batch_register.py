@@ -26,6 +26,33 @@ def fingerprint(root,item):
         if l.get("mask"): paths.append(l["mask"])
     return {p:digest(safe_file(root,p)) for p in sorted(set(paths))}
 
+def metadata_hash(item):
+    return hashlib.sha256(json.dumps(item,sort_keys=True,ensure_ascii=False,separators=(",",":")).encode()).hexdigest()
+
+CHECKS={"style","fit","layering","fixed_colors","thumbnail"}
+
+def review_valid(root,item,verdict,engine):
+    try:
+        if verdict.get("verdict")!="pass" or verdict.get("files")!=fingerprint(root,item):
+            return False
+        if verdict.get("metadata")!=metadata_hash(item) or verdict.get("engine")!=engine:
+            return False
+        if set(verdict.get("checks",{}))!=CHECKS or any(v!="pass" for v in verdict["checks"].values()):
+            return False
+        if not str(verdict.get("reviewer","")).strip() or not str(verdict.get("notes","")).strip():
+            return False
+        if type(verdict.get("attempt"))!=int or not 1<=verdict["attempt"]<=3:
+            return False
+        evidence=verdict.get("evidence",{})
+        required={"original.png","light.png","dark.png",*[f"pattern-{i}.png" for i in range(1,6)],
+                  *["sheet-"+bg+".png" for bg in ("ffffff","382c45","c9e9f4")],
+                  *["detail-"+r+".png" for r in ("neck-shoulders","sleeves","waist","hem","feet","hair")]}
+        if not isinstance(evidence,dict) or not required.issubset({Path(p).name for p in evidence}):
+            return False
+        return all(Path(p).parent.name==item["id"] and digest(safe_file(root,p))==h for p,h in evidence.items())
+    except (ValueError,TypeError,KeyError,OSError,AttributeError):
+        return False
+
 def prepare(dev,manifest_path,output,review_path=None):
     dev=dev.resolve();output=output.resolve()
     if output.exists() or output.is_relative_to(dev.parent):
@@ -38,20 +65,15 @@ def prepare(dev,manifest_path,output,review_path=None):
     known={i["id"] for items in catalog["categories"].values() for i in items}
     if known.intersection(i["id"] for i in manifest["items"]):
         raise ValueError("candidate ID already registered")
+    engine=digest(dev/"js/game.js")
     reviews=json.loads(review_path.read_text(encoding="utf-8")) if review_path else {}
     files={}
     registered=[]
     for item,result in zip(manifest["items"],report["items"]):
         if result["errors"]: continue
         ident=item["id"];category=item["category"]
-        if review_path:
-            verdict=reviews.get(ident,{})
-            if verdict.get("verdict")!="pass" or verdict.get("files")!=fingerprint(root,item):
-                continue
-            # Evidence is checked for existence and hash, not judged by this script.
-            evidence=verdict.get("evidence",{})
-            if not isinstance(evidence,dict) or not evidence or any(digest(safe_file(root,p))!=h for p,h in evidence.items()):
-                continue
+        if review_path and not review_valid(root,item,reviews.get(ident,{}),engine):
+            continue
         items=catalog["categories"][category]
         index=len(items)
         entry={"id":ident,"label":item["label"],"layers":[]}
@@ -63,7 +85,7 @@ def prepare(dev,manifest_path,output,review_path=None):
             if tint: files["assets/layers/"+art[:-4]+"_tintmask.png"]=safe_file(root,l["mask"])
         files[f"assets/thumbnails/{category}{index}.png"]=safe_file(root,item["thumbnail"])
         items.append(entry)
-        registered.append({"id":ident,"category":category,"index":index,"files":fingerprint(root,item)})
+        registered.append({"id":ident,"category":category,"index":index,"files":fingerprint(root,item),"metadata":metadata_hash(item),"engine":engine})
     if not registered: raise ValueError("no eligible candidates")
     for name in files:
         if (dev/name).exists(): raise ValueError("existing asset collision: "+name)

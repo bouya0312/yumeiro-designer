@@ -28,7 +28,9 @@ def candidate_cases(category,index,counts):
         for i in range(counts[other]):
             yield f"with-{other}-{i}",{category:{"visible":True,"design":index},other:{"visible":True,"design":i}}
 
-def render(stage,output):
+def render(stage,output,root):
+    root=root.resolve();output=output.resolve()
+    if not output.is_relative_to(root) or output==root: raise ValueError("evidence must be inside candidate root")
     manifest=json.loads((stage/"batch-registration.json").read_text(encoding="utf-8"))
     output.mkdir(parents=True,exist_ok=False)
     records={}
@@ -60,8 +62,8 @@ def render(stage,output):
             with Image.open(directory/"original.png") as im:
                 for name,box in REGIONS.items():
                     im.crop(box).save(directory/("detail-"+name+".png"))
-            records[ident]={"verdict":"pending","files":entry["files"],
-                "evidence":{str(p.relative_to(output)):digest(p) for p in sorted(directory.glob("*.png"))},
+            records[ident]={"verdict":"pending","files":entry["files"],"metadata":entry["metadata"],"engine":entry["engine"],"attempt":1,"reviewer":"","notes":"",
+                "evidence":{str(p.relative_to(root)):digest(p) for p in sorted(directory.glob("*.png"))},
                 "checks":{"style":"pending","fit":"pending","layering":"pending","fixed_colors":"pending","thumbnail":"pending"}}
     (output/"review-pending.json").write_text(json.dumps(records,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
     print(f"Generated evidence for {len(records)} candidates. Visual review is pending.")
@@ -69,4 +71,5 @@ def render(stage,output):
 if __name__=="__main__":
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument("stage",type=Path);p.add_argument("output",type=Path)
-    a=p.parse_args();render(a.stage,a.output)
+    p.add_argument("--root",type=Path,required=True)
+    a=p.parse_args();render(a.stage,a.output,a.root)

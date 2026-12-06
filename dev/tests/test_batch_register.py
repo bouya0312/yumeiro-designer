@@ -5,7 +5,7 @@ import unittest
 from pathlib import Path
 from PIL import Image
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"tools"))
-from batch_register import prepare,read_catalog,fingerprint
+from batch_register import prepare,read_catalog,fingerprint,metadata_hash,digest,CHECKS
 
 class RegisterTest(unittest.TestCase):
     def setUp(self):
@@ -38,8 +38,19 @@ class RegisterTest(unittest.TestCase):
         with self.assertRaises(ValueError): prepare(self.dev,self.manifest,self.root/"stage")
     def test_review_bound_to_bytes(self):
         self.write();reviews=self.candidate/"review.json"
-        reviews.write_text(json.dumps({"T03":{"verdict":"pass","files":fingerprint(self.candidate,self.items[0]),"evidence":{"art.png":fingerprint(self.candidate,self.items[0])["art.png"]}}}))
+        directory=self.candidate/"review"/"T03";directory.mkdir(parents=True)
+        names=["original.png","light.png","dark.png",*[f"pattern-{i}.png" for i in range(1,6)],*["sheet-"+bg+".png" for bg in ("ffffff","382c45","c9e9f4")],*["detail-"+r+".png" for r in ("neck-shoulders","sleeves","waist","hem","feet","hair")]]
+        evidence={}
+        for name in names:
+            p=directory/name;p.write_bytes((self.candidate/"art.png").read_bytes());evidence[str(p.relative_to(self.candidate))]=digest(p)
+        verdict={"verdict":"pass","files":fingerprint(self.candidate,self.items[0]),"metadata":metadata_hash(self.items[0]),"engine":digest(self.dev/"js/game.js"),"checks":dict.fromkeys(CHECKS,"pass"),"reviewer":"test fixture only","notes":"synthetic test","attempt":1,"evidence":evidence}
+        reviews.write_text(json.dumps({"T03":verdict}))
         self.assertEqual(len(prepare(self.dev,self.manifest,self.root/"stage",reviews)),1)
+        self.items[0]["layers"][0]["origin"]=[1,0];self.write()
+        with self.assertRaises(ValueError):prepare(self.dev,self.manifest,self.root/"changed",reviews)
+        self.items[0]["layers"][0]["origin"]=[0,0];self.write()
+        verdict["checks"]["fit"]="pending";reviews.write_text(json.dumps({"T03":verdict}))
+        with self.assertRaises(ValueError):prepare(self.dev,self.manifest,self.root/"pending",reviews)
         reviews.write_text(json.dumps({"T03":{"verdict":"pass","files":{},"evidence":{}}}))
         with self.assertRaises(ValueError):prepare(self.dev,self.manifest,self.root/"stage2",reviews)
 
