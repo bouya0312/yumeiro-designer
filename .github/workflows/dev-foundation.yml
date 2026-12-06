@@ -1,0 +1,33 @@
+name: Development verification
+
+on:
+  push:
+    branches: ['dev/**']
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: dev/tools/requirements.txt
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: python -m pip install -r dev/tools/requirements.txt
+      - run: python -m playwright install --with-deps chromium
+      - run: node --test dev/tests/wear-rules.test.cjs
+      - run: python dev/tools/stage_pages.py "$RUNNER_TEMP/yumeiro-pages"
+      - run: python dev/tools/review.py --dev "$RUNNER_TEMP/yumeiro-pages"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: yumeiro-development-pages
+          path: ${{ runner.temp }}/yumeiro-pages/
+          include-hidden-files: true
