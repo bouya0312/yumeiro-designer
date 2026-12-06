@@ -39,6 +39,14 @@ def gradient(name, axis, stops):
     values = ''.join(f'<stop offset="{i/(len(colors)-1)}" stop-color="{c}"/>' for i,c in enumerate(colors))
     return f'<linearGradient id="{name}" x2="{x}" y2="{y}">{values}</linearGradient>'
 
+FINISH_FILTERS = """
+<filter id="silk-soft" x="-.5" y="-.3" width="2" height="1.6" color-interpolation-filters="sRGB">
+  <feGaussianBlur stdDeviation="2.1"/>
+</filter>
+<filter id="silk-glow" x="-.5" y="-.3" width="2" height="1.6" color-interpolation-filters="sRGB">
+  <feGaussianBlur stdDeviation="5"/>
+</filter>
+"""
 CHIFFON_TIER = """
 <linearGradient id="tier" x2="0" y2="1">
   <stop offset="0" stop-color="#acb7f4" stop-opacity="0"/>
@@ -57,7 +65,8 @@ CHIFFON_TIER = """
 
 
 class Painting:
-    def __init__(self):
+    def __init__(self, finished=False):
+        self.finished = finished
         self.art = []
         self.mask = []
         self.clips = []
@@ -76,6 +85,17 @@ class Painting:
     def path(self, d, fill='none', **style):
         self.add('path', fill, d=d, **style)
 
+    def brush(self, d, color, opacity, *, width=None, soft=None):
+        """Add painted light or shadow without redefining garment materials."""
+        if not self.finished:
+            return
+        attrs = {'d': d, 'opacity': opacity, 'fill': 'none' if width else color}
+        if width:
+            attrs.update(stroke=color, **{'stroke-width': width, 'stroke-linecap': 'round'})
+        if soft:
+            attrs['filter'] = f'url(#silk-{soft})'
+        self.art.append('<path '+ ' '.join(f'{k}="{escape(str(v), quote=True)}"' for k,v in attrs.items())+'/>')
+
     def ellipse(self, x, y, rx, ry, fill, **style):
         self.add('ellipse', fill, cx=x, cy=y, rx=rx, ry=ry, **style)
 
@@ -93,7 +113,7 @@ class Painting:
         self.begin(**{'clip-path': f'url(#{name})'})
 
     def svg(self, mask=False):
-        defs = ''.join(gradient(name, *config) for name,config in GRADIENTS.items())+CHIFFON_TIER+''.join(self.clips)
+        defs = ''.join(gradient(name, *config) for name,config in GRADIENTS.items())+CHIFFON_TIER+FINISH_FILTERS+''.join(self.clips)
         shapes = ''.join(self.mask if mask else self.art)
         background = '<rect width="600" height="1200" fill="black"/>' if mask else ''
         return f'<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="2400" viewBox="0 0 600 1200"><defs>{defs}</defs>{background}{shapes}</svg>'
@@ -128,6 +148,14 @@ def bow(p, x,y, scale):
     p.ellipse(0,0,9.5,13,'url(#gold)',stroke=EDGE,width=1)
     p.ellipse(0,0,6.7,9.5,'url(#gem)',stroke=LIGHT,width=.8)
     p.ellipse(-2.1,-3.8,1.8,3.4,'#ebfcff',opacity=.84)
+    p.brush('M-39 -9 Q-31 -16 -11 -8 Q-25 -9 -14 -4 Q-32 -6 -39 -9 Z',
+            '#b4c6f0',.76,soft='soft')
+    p.brush('M13 -7 Q27 -16 39 -9 Q25 -8 17 -3 Z','#b3c8f6',.72,soft='soft')
+    p.brush('M-12 21 Q-14 34 -26 48 M14 25 Q17 34 25 44','#b1c3ee',.64,width=2,soft='soft')
+    p.brush('M-6 2 L0 -10 6 2 0 9 Z','#8dc9ff',.69)
+    p.brush('M-5 1 L0 8 6 1 3 7 -1 9 Z','#ddf2ff',.91)
+    p.brush('M-7 -6 Q-4 -11 0 -11 M3 10 Q6 8 7 4','#fff3ce',.97,width=.7)
+    p.brush('M-3 -5 L-1 -7','#fff',.95,width=.9)
     p.end()
 
 
@@ -149,8 +177,8 @@ def sparkles(p, path, name, x_range, y_range, density, seed, opacity=1):
     p.end()
 
 
-def rear():
-    p=Painting()
+def rear(finished=False):
+    p=Painting(finished)
     hem='M241 427 Q198 505 174 577 C150 645 108 727 93 783 Q80 807 128 814 Q165 810 147 848 Q137 867 181 879 Q206 878 188 907 Q188 937 237 944 Q247 965 249 997 Q265 1021 288 1029 Q315 1024 340 1011 Q351 1000 359 944 Q383 948 407 930 Q431 910 412 882 Q456 879 450 855 Q434 817 479 812 Q515 798 501 773 C467 680 426 605 400 531 Q378 465 355 427 Z'
     p.path(hem,'url(#trail)',opacity=.85,stroke='#74639a',width=1.7)
     p.clip('trailing-folds',hem)
@@ -159,6 +187,15 @@ def rear():
         low=103+i*48
         d=f'M{top} 450 Q{low+65} 659 {low} 1002 Q{low+22} 1020 {low+39} 995 Q{low+58} 783 {top+7} 468 Z'
         p.path(d,'url(#glass)' if i%2 else '#686bb8',opacity=.22+.16*(i%2))
+    for d, color, strength in (
+        ('M226 518 C194 660 146 747 128 803 Q157 803 168 819 C164 773 210 714 237 600 Z','#fff0ff',.42),
+        ('M269 522 C233 704 248 875 272 992 Q283 1006 292 1016 C272 913 279 713 283 603 Z','#f8eaff',.48),
+        ('M313 552 C347 689 327 856 314 1011 L330 1003 C374 861 369 712 324 553 Z','#6256a3',.41),
+        ('M358 548 C392 704 443 790 453 845 Q433 824 418 835 C388 743 364 670 347 552 Z','#f8ebff',.51),
+    ):
+        p.brush(d,color,strength,soft='glow')
+    p.brush('M94 788 Q121 766 162 792 T214 808 M403 795 Q444 776 485 792',
+            '#eff0ff',.64,width=3,soft='soft')
     p.path('M111 798 C191 772 155 881 239 864 Q269 882 279 930 Q307 965 329 921 Q350 860 388 868 Q462 847 479 786',
            stroke='#f7def8',width=2,opacity=.73)
     p.end()
@@ -167,8 +204,8 @@ def rear():
     return p
 
 
-def front():
-    p=Painting()
+def front(finished=False):
+    p=Painting(finished)
     skirt='M244 421 Q183 514 144 611 L101 691 Q108 709 141 703 Q156 698 158 720 Q180 741 214 721 Q231 709 235 697 Q250 699 268 678 Q277 647 302 648 Q327 648 338 676 Q363 698 380 695 Q384 721 410 726 Q447 741 453 720 Q460 700 475 705 Q502 710 500 692 Q456 617 426 556 Q393 484 356 421 Z'
     p.path(skirt,'url(#skirt)',tint=True,stroke=EDGE,width=2)
     p.clip('main-folds',skirt)
@@ -178,6 +215,40 @@ def front():
         d=f'M{pivot} 427 C{pivot-4} 485 {low+23} 621 {low} 732 Q{low+15} 726 {low+30} 736 Q{low+32} 628 {pivot+7} 437 Z'
         p.path(d,'url(#fold)' if i%2==0 else 'url(#shade)',opacity=.58 if i%2==0 else .35,tint=True)
         p.path(f'M{pivot+4} 448 Q{(pivot+low)/2+9} 593 {low+13} 711',stroke='#bec6f3',width=1.4,opacity=.19)
+    for d, color, strength in (
+        ('M252 442 C239 497 209 553 172 624 Q154 659 136 687 C154 659 184 645 209 607 C233 559 247 515 252 442 Z','#a1bef2',.59),
+        ('M271 434 C267 521 210 655 199 720 C226 689 245 621 258 559 Q273 501 271 434 Z','#272853',.72),
+        ('M287 438 C279 523 263 601 245 684 Q259 663 270 635 Q288 565 287 438 Z','#a0b8ee',.62),
+        ('M301 440 C293 508 296 587 298 642 Q312 642 317 650 C308 566 307 490 301 440 Z','#28305f',.65),
+        ('M314 443 C323 538 338 600 372 678 C357 626 347 558 314 443 Z','#b0c1f1',.64),
+        ('M334 440 C368 549 401 649 437 714 C426 669 392 593 334 440 Z','#292953',.62),
+        ('M350 445 C388 540 430 626 474 683 C448 634 419 565 350 445 Z','#9db3ee',.51),
+    ):
+        p.brush(d,color,strength,soft='glow')
+    for d in (
+        'M244 489 Q222 557 188 604 T140 687',
+        'M279 489 Q273 555 258 612 T244 673',
+        'M321 474 Q333 559 350 610 T367 663',
+        'M362 485 Q396 568 430 623 T466 676',
+    ):
+        p.brush(d,'#e0edff',.31,width=2.3,soft='soft')
+    # Creases start at the gathered waist and fade as the fabric opens.
+    for d in (
+        'M255 432 Q247 450 237 468 Q246 445 246 435 Z',
+        'M277 432 Q274 463 263 491 Q268 462 268 432 Z',
+        'M295 433 Q298 461 290 488 Q291 459 286 432 Z',
+        'M318 433 Q331 458 332 482 Q322 457 310 435 Z',
+        'M344 430 Q356 448 363 474 Q351 455 336 433 Z',
+    ):
+        p.brush(d,'#1b1c44',.62,soft='soft')
+    for d in (
+        'M248 451 Q243 465 237 477',
+        'M272 447 Q269 468 265 478',
+        'M304 447 Q308 465 309 484',
+        'M327 449 Q334 464 338 479',
+        'M354 449 Q361 462 369 480',
+    ):
+        p.brush(d,'#b0c7f5',.57,width=1.2,soft='soft')
     p.end()
     sparkles(p,skirt,'cloth-stars',(100,500),(447,737),250,31)
     for x,y,r in [(207,565,7),(247,512,6),(173,645,6),(284,629,7),(348,562,7),(421,624,7),(393,674,6),(221,684,5)]:
@@ -188,10 +259,34 @@ def front():
     p.path(tier,'url(#tier)',mask_fill='url(#tier-protection)')
     p.path('M116 687 Q123 704 145 691 Q168 675 174 698 Q194 713 222 687 Q246 664 260 666 Q276 662 274 648 Q272 630 302 628 Q331 630 329 648 Q326 665 350 672 Q369 675 381 690 Q410 714 428 702 Q432 679 455 691 Q472 704 484 689',
            stroke=GOLD,width=1.25)
+    p.clip('chiffon-luster',tier)
+    for d in (
+        'M213 546 Q194 606 152 663 L140 683 Q180 657 214 592 Z',
+        'M251 566 Q241 624 212 681 Q233 660 253 620 L268 584 Z',
+        'M317 571 Q319 626 345 660 Q334 608 329 574 Z',
+        'M378 552 Q404 625 430 661 L456 690 Q425 639 406 583 Z',
+    ):
+        p.brush(d,'#fdf3ff',.66,soft='glow')
+    p.brush('M133 688 Q158 675 169 689 M203 690 Q229 675 249 661 M281 640 Q301 627 325 640 M353 669 Q372 679 390 692 M446 687 Q464 693 476 690',
+            '#fff4da',.79,width=.9)
+    p.end()
     sparkles(p,tier,'front-chiffon-stars',(115,483),(542,712),85,72)
     p.path(skirt,stroke='url(#gold)',width=1.35,opacity=.88)
+    p.brush('M107 698 Q119 707 141 703 M164 726 Q184 740 213 721 M241 697 Q258 689 267 678 M282 654 Q306 640 325 653 M342 681 Q360 694 376 696 M386 718 Q411 731 438 730 M457 712 Q467 700 475 705 M480 706 Q492 707 497 699',
+            '#fff4cb',.92,width=.85)
     bodice='M254 264 Q240 292 230 321 Q223 344 231 367 L243 423 Q258 439 301 436 Q342 437 358 422 L371 366 Q377 343 367 317 Q356 291 348 264 L338 263 Q330 301 300 306 Q272 300 264 263 Z'
     p.path(bodice,'url(#bodice)',stroke=EDGE,width=2,tint=True)
+    p.clip('bodice-luster',bodice)
+    for d,color,opacity in (
+        ('M225 333 Q245 353 256 399 L266 429 240 432 Q235 388 225 366 Z','#262449',.64),
+        ('M252 287 Q276 313 278 342 Q268 384 273 420 Q256 387 257 356 Q259 320 252 287 Z','#9ab1e7',.54),
+        ('M278 325 Q303 336 322 323 Q332 339 325 358 Q302 365 278 357 Z','#c0cff3',.36),
+        ('M301 370 Q309 395 305 427 L325 428 Q324 393 314 371 Z','#8ba9e4',.50),
+        ('M337 300 Q354 322 349 355 L339 416 Q351 398 361 357 L369 338 345 301 Z','#211e44',.57),
+    ):
+        p.brush(d,color,opacity,soft='glow')
+    p.brush('M261 344 Q274 353 284 349 M310 349 Q329 354 343 346','#d5e3ff',.53,width=1.6,soft='soft')
+    p.end()
     for transform in ('translate(0 0)','translate(600 0) scale(-1 1)'):
         p.begin(transform=transform)
         p.path('M246 265 Q249 260 258 261 Q253 279 250 293 L240 295 Q245 283 246 265 Z',
@@ -215,10 +310,24 @@ def front():
             ('M199 360 Q193 418 167 454 Q143 491 143 508',3.6,.38),
         ):
             p.path(d,stroke='#f0e9ff',width=w,opacity=op)
+        p.clip('sleeve-luster-right' if mirror else 'sleeve-luster-left',sleeve)
+        for d,color,op in (
+            ('M207 322 C198 383 170 454 129 492 Q127 507 140 509 Q148 476 166 462 Q195 432 213 350 Z','#ffeef8',.67),
+            ('M227 324 C240 378 219 426 189 458 Q167 490 159 519 Q174 502 194 483 C223 438 243 394 239 340 Z','#8179b8',.56),
+            ('M189 416 Q176 448 148 470 Q155 464 146 501 Q159 490 167 475 Q187 449 191 426 Z','#fff3ed',.45),
+        ):
+            p.brush(d,color,op,soft='glow')
+        p.brush('M211 344 Q205 376 190 405 M174 450 Q157 471 150 488 M164 510 Q173 498 179 486',
+                '#fff8f8',.79,width=1.9,soft='soft')
+        p.end()
         cuff='M127 505 Q143 514 159 519 L161 533 Q153 527 151 537 Q145 532 141 540 Q138 532 130 532 Q133 524 121 520 Q128 516 127 505 Z'
         chiffon_flare(p,cuff,.78)
         p.path('M126 509 Q136 521 159 523',stroke='#926fae',width=2)
         p.path('M130 512 Q141 521 157 525',stroke=LIGHT,width=.7)
+        p.brush('M133 515 Q135 522 133 529 M141 519 Q144 527 141 534 M150 521 Q154 526 152 532',
+                '#6f649d',.62,width=1.5,soft='soft')
+        p.brush('M130 517 Q130 522 127 524 M139 523 Q139 528 136 530 M148 524 Q148 530 145 532',
+                '#fff1fa',.83,width=1.0)
         for x,y in [(170,450),(197,390),(211,342),(144,491),(182,476),(194,437)]:
             star(p,x,y,2.4,'#fff4df')
         if mirror:
@@ -226,6 +335,16 @@ def front():
 
     cape='M279 253 Q250 270 228 291 Q217 297 197 317 Q196 323 205 326 Q212 326 213 332 Q219 337 228 331 Q233 345 246 341 Q255 347 264 343 Q272 355 288 349 Q297 355 308 350 Q322 354 332 346 Q347 349 358 339 Q369 344 374 334 Q385 340 394 330 Q403 332 404 325 Q391 311 376 299 Q346 278 322 252 Z'
     chiffon_flare(p,cape,.79)
+    p.clip('cape-luster',cape)
+    for d,color,opacity in (
+        ('M276 258 Q246 303 215 327 Q229 333 243 336 Q250 298 276 258 Z','#fff4fc',.82),
+        ('M285 267 Q280 301 260 341 L274 346 Q281 302 285 267 Z','#8070b0',.60),
+        ('M299 270 Q291 310 287 345 Q294 351 302 346 Q293 316 299 270 Z','#fbebfd',.80),
+        ('M315 267 Q327 307 335 348 L350 341 Q337 309 315 267 Z','#fff6fd',.86),
+        ('M328 264 Q367 303 389 327 Q385 333 376 333 Q362 297 328 264 Z','#9182be',.53),
+    ):
+        p.brush(d,color,opacity,soft='soft')
+    p.end()
     for x,y in [(205,323),(224,329),(241,339),(261,341),(281,347),(300,350),(324,349),(344,343),(370,335),(392,328)]:
         p.path(f'M300 255 Q{(x+300)/2} 296 {x} {y}',stroke='#fff1fc',width=1.4,opacity=.63)
     p.path('M203 321 Q238 337 268 341 Q304 357 339 341 Q363 339 397 325',
@@ -239,6 +358,10 @@ def front():
     belt='M244 415 Q293 425 356 413 L361 434 Q301 448 240 434 Z'
     p.path(belt,'url(#ribbon)',tint=True,stroke=EDGE,width=1.45)
     p.path('M244 416 Q296 426 356 413 M241 432 Q287 446 360 432',stroke=GOLD,width=1.15)
+    p.brush('M246 421 Q293 433 353 419 Q303 439 248 427 Z','#b4bce4',.58,soft='soft')
+    p.brush('M245 416 Q258 419 270 420 M283 421 Q305 422 318 418 M246 433 Q263 438 274 438',
+            '#fff0bb',.82,width=.72)
+    p.brush('M244 436 Q284 449 315 441','#1c213d',.56,width=2.1,soft='soft')
     for x,y in [(252,426),(271,429),(290,430),(307,429),(346,426)]:
         star(p,x,y,2.8)
     # Small stars, crescent and bead chains remain fixed in the tint mask.
@@ -279,21 +402,26 @@ def shoe(right=False):
     return p
 
 
-def render(painting, name, output, work, tintable):
+def render(painting, name, output, work, tintable, finished=None):
     path=work/f'{name}.svg'
     png=work/f'{name}.png'
-    path.write_text(painting.svg())
-    run(['inkscape',str(path),f'--export-filename={png}'],check=True,capture_output=True)
-    with Image.open(png) as image:
-        art=image.convert('RGBA')
-    bounds=art.getbbox()
-    art.crop(bounds).save(output/f'{name}.png')
-    if tintable:
-        path.write_text(painting.svg(mask=True))
+
+    def raster(svg, mode):
+        path.write_text(svg)
         run(['inkscape',str(path),f'--export-filename={png}'],check=True,capture_output=True)
         with Image.open(png) as image:
-            mask=image.convert('L').crop(bounds)
-        mask=ImageChops.multiply(mask,art.crop(bounds).getchannel('A').point(lambda a:255 if a else 0))
+            return image.convert(mode)
+
+    art=raster(painting.svg(),'RGBA')
+    bounds=art.getbbox()
+    alpha=art.getchannel('A')
+    if finished:
+        art=raster(finished.svg(),'RGBA')
+        art.putalpha(alpha)
+    art.crop(bounds).save(output/f'{name}.png')
+    if tintable:
+        mask=raster(painting.svg(mask=True),'L').crop(bounds)
+        mask=ImageChops.multiply(mask,alpha.crop(bounds).point(lambda a:255 if a else 0))
         mask.save(output/f'{name}_tintmask.png')
     print(name, bounds[:2])
 
@@ -302,9 +430,10 @@ def main():
     output=Path(argv[1]).resolve()
     output.mkdir(parents=True,exist_ok=False)
     with TemporaryDirectory() as temp:
-        for painting,name,tintable in ((rear(),'dress_01_rear',False),(front(),'dress_01_art',True),
-                                      (shoe(),'shoes_02_left',True),(shoe(True),'shoes_02_right',True)):
-            render(painting,name,output,Path(temp),tintable)
+        for factory,name,tintable in ((rear,'dress_01_rear',False),(front,'dress_01_art',True)):
+            render(factory(),name,output,Path(temp),tintable,finished=factory(True))
+        render(shoe(),'shoes_02_left',output,Path(temp),True)
+        render(shoe(True),'shoes_02_right',output,Path(temp),True)
 
 
 if __name__=='__main__':
