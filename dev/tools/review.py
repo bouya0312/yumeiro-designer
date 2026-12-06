@@ -55,10 +55,7 @@ def validate(dev, config):
         errors.append(f"unexpected canvas size: {config['size']}")
     if config['positions'].get('base.png') != [109, 61]:
         errors.append('fixed base origin changed')
-    tintable = {
-        name for key, names in config['groups'].items() if key != 'hair'
-        for name in config['variants'].get(key, names)
-    }
+    tintable = set(config['tintLayers'])
     for name in config['allLayers']:
         try:
             path = layers / name
@@ -158,7 +155,7 @@ def main():
         page.on('pageerror', lambda error: page_errors.append(str(error)))
         page.goto(url, wait_until='load')
         config = page.evaluate('''() => ({
-            size: [canvas.width, canvas.height], positions, groups, variants, allLayers, patterns,
+            size: [canvas.width, canvas.height], positions, groups, variants, allLayers, patterns, tintLayers: [...tintLayers],
             thumbnails: Object.entries(closetLabels).flatMap(([key, labels]) =>
                 labels.map((_, index) => key + index + '.png'))
         })''')

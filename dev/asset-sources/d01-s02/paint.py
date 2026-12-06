@@ -11,7 +11,7 @@ from subprocess import run
 from sys import argv
 from tempfile import TemporaryDirectory
 
-from PIL import Image
+from PIL import Image, ImageChops
 
 SIZE = (1200, 2400)
 NAVY = '#332d61'
@@ -39,6 +39,22 @@ def gradient(name, axis, stops):
     values = ''.join(f'<stop offset="{i/(len(colors)-1)}" stop-color="{c}"/>' for i,c in enumerate(colors))
     return f'<linearGradient id="{name}" x2="{x}" y2="{y}">{values}</linearGradient>'
 
+CHIFFON_TIER = """
+<linearGradient id="tier" x2="0" y2="1">
+  <stop offset="0" stop-color="#acb7f4" stop-opacity="0"/>
+  <stop offset=".34" stop-color="#bbc7fc" stop-opacity="0"/>
+  <stop offset=".52" stop-color="#b1baf1" stop-opacity=".33"/>
+  <stop offset=".84" stop-color="#e3ddfc" stop-opacity=".8"/>
+  <stop offset="1" stop-color="#d5cbf2" stop-opacity=".91"/>
+</linearGradient>
+<linearGradient id="tier-protection" x2="0" y2="1">
+  <stop offset="0" stop-color="black" stop-opacity="0"/>
+  <stop offset=".32" stop-color="black" stop-opacity="0"/>
+  <stop offset=".55" stop-color="black"/>
+  <stop offset="1" stop-color="black"/>
+</linearGradient>
+"""
+
 
 class Painting:
     def __init__(self):
@@ -46,16 +62,16 @@ class Painting:
         self.mask = []
         self.clips = []
 
-    def add(self, tag, fill, *, tint=False, stroke=None, width=1, opacity=1, **attrs):
-        def element(f, s):
-            values = dict(attrs, fill=f, opacity=opacity)
+    def add(self, tag, fill, *, tint=False, stroke=None, width=1, opacity=1, mask_fill=None, **attrs):
+        def element(f, s, strength):
+            values = dict(attrs, fill=f, opacity=strength)
             if s:
                 values.update(stroke=s, **{'stroke-width': width, 'stroke-linejoin': 'round',
                                           'stroke-linecap': 'round'})
             return '<'+tag+' '+ ' '.join(f'{k}="{escape(str(v), quote=True)}"' for k,v in values.items())+'/>'
-        self.art.append(element(fill, stroke))
-        self.mask.append(element('white' if tint else 'none' if fill == 'none' else 'black',
-                                 'black' if stroke else None))
+        self.art.append(element(fill, stroke, opacity))
+        target = mask_fill or ('white' if tint else 'none' if fill == 'none' else 'black')
+        self.mask.append(element(target, 'black' if stroke else None, opacity if tint else 1))
 
     def path(self, d, fill='none', **style):
         self.add('path', fill, d=d, **style)
@@ -77,7 +93,7 @@ class Painting:
         self.begin(**{'clip-path': f'url(#{name})'})
 
     def svg(self, mask=False):
-        defs = ''.join(gradient(name, *config) for name,config in GRADIENTS.items())+''.join(self.clips)
+        defs = ''.join(gradient(name, *config) for name,config in GRADIENTS.items())+CHIFFON_TIER+''.join(self.clips)
         shapes = ''.join(self.mask if mask else self.art)
         background = '<rect width="600" height="1200" fill="black"/>' if mask else ''
         return f'<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="2400" viewBox="0 0 600 1200"><defs>{defs}</defs>{background}{shapes}</svg>'
@@ -92,7 +108,7 @@ def star(p, x,y,r, fill=LIGHT, outline=None):
     p.add('polygon',fill,points=' '.join(points),stroke=outline,width=.6)
 
 
-def beads(p, d, count=20, opacity=1):
+def beads(p, d, opacity=1):
     p.path(d,stroke=GOLD,width=2,opacity=opacity,**{'stroke-dasharray':'1 4'})
     p.path(d,stroke=LIGHT,width=.75,opacity=opacity,**{'stroke-dasharray':'1 4'})
 
@@ -169,13 +185,19 @@ def front():
 
     # Chiffon overlays sit on top of the blue cloth and keep their original color.
     tier='M243 473 Q217 546 179 601 Q136 666 116 687 Q123 704 145 691 Q168 675 174 698 Q194 713 222 687 Q246 664 260 666 Q276 662 274 648 Q272 630 302 628 Q331 630 329 648 Q326 665 350 672 Q369 675 381 690 Q410 714 428 702 Q432 679 455 691 Q472 704 484 689 Q441 631 414 572 Q378 498 355 473 Q378 538 377 569 Q362 581 345 569 Q330 553 308 554 Q279 556 268 575 Q247 583 229 573 Q218 565 216 580 Q226 528 243 473 Z'
-    chiffon_flare(p,tier,.66)
+    p.path(tier,'url(#tier)',mask_fill='url(#tier-protection)')
     p.path('M116 687 Q123 704 145 691 Q168 675 174 698 Q194 713 222 687 Q246 664 260 666 Q276 662 274 648 Q272 630 302 628 Q331 630 329 648 Q326 665 350 672 Q369 675 381 690 Q410 714 428 702 Q432 679 455 691 Q472 704 484 689',
            stroke=GOLD,width=1.25)
     sparkles(p,tier,'front-chiffon-stars',(115,483),(542,712),85,72)
     p.path(skirt,stroke='url(#gold)',width=1.35,opacity=.88)
     bodice='M254 264 Q240 292 230 321 Q223 344 231 367 L243 423 Q258 439 301 436 Q342 437 358 422 L371 366 Q377 343 367 317 Q356 291 348 264 L338 263 Q330 301 300 306 Q272 300 264 263 Z'
     p.path(bodice,'url(#bodice)',stroke=EDGE,width=2,tint=True)
+    for transform in ('translate(0 0)','translate(600 0) scale(-1 1)'):
+        p.begin(transform=transform)
+        p.path('M246 265 Q249 260 258 261 Q253 279 250 293 L240 295 Q245 283 246 265 Z',
+               'url(#bodice)',stroke=EDGE,width=1.4,tint=True)
+        p.path('M249 266 Q248 280 244 290',stroke=GOLD,width=.8)
+        p.end()
     p.path('M250 313 Q258 357 263 423 M350 309 Q341 357 338 423',stroke=GOLD,width=1.45)
     p.path('M280 317 Q274 354 277 412 M322 317 Q328 354 325 412',stroke='#a2b4e7',width=1.9,opacity=.38)
     for x,y,r in [(301,370,4.6),(278,394,2.8),(324,400,3.2),(269,353,2.3),(329,356,2.3)]:
@@ -184,7 +206,7 @@ def front():
     for mirror in (False,True):
         if mirror:
             p.begin(transform='translate(600 0) scale(-1 1)')
-        sleeve='M221 294 Q207 307 199 327 Q190 372 169 415 Q154 450 131 488 Q121 503 134 519 Q140 528 151 528 Q170 525 184 508 Q212 468 217 429 Q226 401 236 373 Q247 344 236 320 Z'
+        sleeve='M221 294 Q207 307 199 327 Q186 370 166 404 Q140 443 120 478 Q105 502 134 519 Q140 528 151 528 Q170 525 184 508 Q212 468 217 429 Q226 401 236 373 Q247 344 236 320 Z'
         chiffon_flare(p,sleeve,.56)
         for d,w,op in (
             ('M214 320 C203 366 195 396 173 436 S138 492 146 513',2.2,.76),
@@ -240,8 +262,8 @@ def shoe(right=False):
     p.path('M233 1154 Q240 1170 266 1168 Q283 1169 291 1159',stroke='url(#gold)',width=2.4)
     p.path('M236 1150 Q248 1143 274 1147 Q283 1149 284 1155',stroke='#adbeef',width=2,opacity=.74)
     for strap in (
-        'M242 1079 L249 1079 Q258 1102 279 1127 L275 1134 Q252 1114 242 1079 Z',
-        'M276 1079 L282 1083 Q265 1111 242 1135 L238 1128 Q262 1102 276 1079 Z',
+        'M243 1073 L250 1074 Q258 1099 280 1127 L275 1133 Q252 1111 243 1073 Z',
+        'M274 1074 L281 1073 Q265 1111 242 1135 L238 1129 Q261 1101 274 1074 Z',
         'M241 1062 Q255 1068 280 1061 L282 1073 Q263 1081 241 1075 Z',
     ):
         p.path(strap,'url(#ribbon)',tint=True,stroke=EDGE,width=1.2)
@@ -271,7 +293,6 @@ def render(painting, name, output, work, tintable):
         run(['inkscape',str(path),f'--export-filename={png}'],check=True,capture_output=True)
         with Image.open(png) as image:
             mask=image.convert('L').crop(bounds)
-        from PIL import ImageChops
         mask=ImageChops.multiply(mask,art.crop(bounds).getchannel('A').point(lambda a:255 if a else 0))
         mask.save(output/f'{name}_tintmask.png')
     print(name, bounds[:2])

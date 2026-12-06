@@ -27,6 +27,7 @@ jobs:
       - run: python dev/tools/stage_pages.py "$RUNNER_TEMP/yumeiro-pages"
       - run: python dev/tools/review.py --dev "$RUNNER_TEMP/yumeiro-pages"
       - run: python dev/tools/smoke_game.py "$RUNNER_TEMP/yumeiro-pages"
+      - run: python dev/tools/dress_game.py "$RUNNER_TEMP/yumeiro-pages"
       - name: Verify reproducible B5 artwork
         run: |
           originals=dev/asset-sources/b4
