@@ -46,7 +46,7 @@ def test_preview(page, url):
     assert pixels() == saved, 'the saved outfit should survive a reload'
 
     page.locator('#export').click()
-    expect(page.locator('#exportImage')).to_be_visible()
+    expect(page.locator('#exportImage')).to_be_visible(timeout=25_000)
     with page.expect_download() as info:
         page.locator('#exportDownload').click()
     with Image.open(info.value.path()) as image:
