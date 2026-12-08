@@ -126,6 +126,29 @@ def lower_t03_collar(art, tint, origin):
     tint.paste(Image.fromarray(mask), box[:2])
 
 
+def expose_t03_neck(result, tint, base, x0):
+    # Trace the upper edge of the front frill. Neck skin covers the back
+    # frill inside this opening, while the front frill stays above the skin.
+    left, top, right, bottom = 554, 471, 643, 515
+    x = np.arange(left, right)
+    y = np.arange(top, bottom)[:, None]
+    front_edge = np.interp(x, [554,560,568,577,581,584,590,599,610,618,622,626,634,642],
+                           [503,502,501,501,503,508,511,513,512,510,507,502,501,502])
+    sides = ramp(x, 554, 557) * (1-ramp(x, 639, 642))
+    coverage = sides * ramp(y, 471, 477) * (1-ramp(y-front_edge, -1, 1.2))
+    patch = np.array(base.crop((left-109, top-61, right-109, bottom-61)))
+    # The front ruffle casts a soft contact shadow inside the opening.
+    shadow = np.exp(np.minimum((y-front_edge)/4, 0))[:, :, None]
+    patch[:, :, :3] = np.rint(np.clip(patch[:, :, :3] - shadow*[15, 17, 16], 0, 255))
+    patch[:, :, 3] = np.rint(patch[:, :, 3] * coverage)
+    x1, y1 = left-x0, top-NECK_Y
+    result.alpha_composite(Image.fromarray(patch), (x1, y1))
+    bounds = (x1, y1, right-x0, bottom-NECK_Y)
+    weight = np.array(tint.crop(bounds))
+    weight[patch[:, :, 3] > 0] = 0
+    tint.paste(Image.fromarray(weight), (x1, y1))
+
+
 def fit_neck(art, mask, origin, ident):
     base = Image.open(BASE).convert('RGBA')
     x0, y0 = origin
@@ -147,6 +170,7 @@ def fit_neck(art, mask, origin, ident):
         padded.paste(art, (0, y0-NECK_Y))
         lower_t03_collar(padded, tint, [x0, NECK_Y])
         result.alpha_composite(padded)
+        expose_t03_neck(result, tint, base, x0)
     else:
         result.alpha_composite(art, (0, y0-NECK_Y))
     if ident == 'D02':

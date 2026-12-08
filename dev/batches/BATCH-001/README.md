@@ -14,7 +14,7 @@ Ver.0.16.0 開発検証版の衣装制作と検査記録です。各衣装の `s
 
 ```sh
 batch=dev/batches/BATCH-001
-python dev/tools/batch_publish.py "$batch/manifest.json" "$batch/review-05/review-approved.json" /tmp/yumeiro-batch-001
+python dev/tools/batch_publish.py "$batch/manifest.json" "$batch/review-06/review-approved.json" /tmp/yumeiro-batch-001
 ```
 
 ## 襟・袖規格適用後の再製作
@@ -26,3 +26,5 @@ python dev/tools/batch_publish.py "$batch/manifest.json" "$batch/review-05/revie
 ## T03 の首元のみ再調整
 
 襟の内側のフリルを下げ、あご下と襟の間に連続した首が見えるように調整しました。首は引き続き着色・柄の対象外です。`review-05` にT03の再検査を保存し、B03・D02は前回の判定を引き継ぎました。
+
+T03の首を奥のフリルより手前、手前のフリルより奥に描きました。`review-06` に原寸合成と修正前後の比較を保存しています。
