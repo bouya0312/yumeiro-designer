@@ -102,6 +102,30 @@ def fit_sleeves(art, origin, ident):
     return remap_rows(art, origin, rows)
 
 
+def lower_t03_collar(art, tint, origin):
+    """Lower the inner ruffle so exposed neck connects the chin and collar."""
+    left, top, right, bottom = 507, 443, 696, 533
+    box = (left-origin[0], top-origin[1], right-origin[0], bottom-origin[1])
+    rgba = np.asarray(art.crop(box), dtype=np.float32)
+    y, x = np.indices(rgba.shape[:2], dtype=np.float32)
+    displacement = 25 * ramp(x+left, 508, 551) * (1-ramp(x+left, 646, 695))
+    # Keep the lower join fixed. The fit opens a continuous strip of neck.
+    source_y = y - displacement * (bottom-top-1-y)/(bottom-top-1-displacement)
+    alpha = rgba[:, :, 3:4]
+    fields = np.concatenate((rgba[:, :, :3]*alpha/255, alpha), axis=-1)
+    fitted = np.stack([
+        map_coordinates(field, (source_y, x), order=1) for field in fields.transpose(2, 0, 1)
+    ], axis=-1)
+    np.divide(fitted[:, :, :3]*255, fitted[:, :, 3:4],
+              out=fitted[:, :, :3], where=fitted[:, :, 3:4] > 0)
+    mask = map_coordinates(np.asarray(tint.crop(box)), (source_y, x), order=1)
+    # At the moved neckline, keep partially covered neck pixels out of tint.
+    exposed_neck = (x+left >= 555) & (x+left < 642) & (y+top < 510)
+    mask[(fitted[:, :, 3] < 175) | (exposed_neck & (fitted[:, :, 3] < 254.5))] = 0
+    art.paste(Image.fromarray(np.rint(fitted).clip(0, 255).astype(np.uint8)), box[:2])
+    tint.paste(Image.fromarray(mask), box[:2])
+
+
 def fit_neck(art, mask, origin, ident):
     base = Image.open(BASE).convert('RGBA')
     x0, y0 = origin
@@ -116,9 +140,15 @@ def fit_neck(art, mask, origin, ident):
     patch[rows[:, None] < chin] = 0
     neck[:len(rows), cols-x0] = patch
     result = Image.fromarray(neck)
-    result.alpha_composite(art, (0, y0-NECK_Y))
     tint = Image.new('L', result.size)
     tint.paste(mask, (0, y0-NECK_Y))
+    if ident == 'T03':
+        padded = Image.new('RGBA', result.size)
+        padded.paste(art, (0, y0-NECK_Y))
+        lower_t03_collar(padded, tint, [x0, NECK_Y])
+        result.alpha_composite(padded)
+    else:
+        result.alpha_composite(art, (0, y0-NECK_Y))
     if ident == 'D02':
         # The opening exposes the center of the neck. Leave the sides of the
         # rear collar visible and keep the cream front lip over the neck.

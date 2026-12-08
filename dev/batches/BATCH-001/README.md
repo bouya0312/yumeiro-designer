@@ -14,11 +14,15 @@ Ver.0.16.0 開発検証版の衣装制作と検査記録です。各衣装の `s
 
 ```sh
 batch=dev/batches/BATCH-001
-python dev/tools/batch_publish.py "$batch/manifest.json" "$batch/review-04/review-approved.json" /tmp/yumeiro-batch-001
+python dev/tools/batch_publish.py "$batch/manifest.json" "$batch/review-05/review-approved.json" /tmp/yumeiro-batch-001
 ```
 
 ## 襟・袖規格適用後の再製作
 
 生成原本から再フィットしました。T03 はあご下と襟がつながるよう首を収め、左右の短い袖口を調整しました。B03 はウエストを 5 px 上げてトップスとの重なりを確保し、裾とレースの位置を維持しました。D02 は襟の開口部に首を描き込み、左右の袖を肩から袖口まで素体に合わせました。初回の再合成で残った D02 の袖口内側のはみ出しと首の陰影を再調整しました。
 
-`review-03` に初回判定、`review-04` に最終判定と組み合わせ・色柄の比較画像を保存しました。公開パッケージを再生成するときは `review-04/review-approved.json` を指定します。
+`review-03` に初回判定、`review-04` に最終判定と組み合わせ・色柄の比較画像を保存しました。
+
+## T03 の首元のみ再調整
+
+襟の内側のフリルを下げ、あご下と襟の間に連続した首が見えるように調整しました。首は引き続き着色・柄の対象外です。`review-05` にT03の再検査を保存し、B03・D02は前回の判定を引き継ぎました。
