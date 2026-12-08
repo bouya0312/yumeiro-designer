@@ -1,6 +1,8 @@
 """Build a preview package only from reviewed candidates and successful live browser checks."""
 import argparse
+import hashlib
 import json
+import re
 import os
 import shutil
 import tempfile
@@ -66,6 +68,39 @@ def verify(stage,registered):
         if errors: raise ValueError(str(errors))
         print("All registered candidate browser checks passed.")
 
+def cache_bust(stage, script, html):
+    # Pages may serve previously cached images at the same catalog URLs.
+    versions = {
+        path.relative_to(stage / "assets").as_posix(): digest(path)[:12]
+        for directory in ("layers", "thumbnails")
+        for path in sorted((stage / "assets" / directory).glob("*.png"))
+    }
+    layer = "'assets/layers/'+n+'?v='"
+    thumbnail = "'assets/thumbnails/'+k+'.png?v='"
+    for prefix, lookup in (
+        (layer, 'batchAssetVersions["layers/"+n]'),
+        (thumbnail, 'batchAssetVersions["thumbnails/"+k+".png"]'),
+    ):
+        if script.count(prefix) != 1:
+            raise ValueError("expected a single asset URL builder")
+        script = script.replace(prefix + '+((', prefix + '+(' + lookup + ' ?? ((')
+        # The fallback already has balanced parentheses; finish the coalescing expression.
+        end = "'0.14.1')}" if prefix == layer else "'0.15.0')}"
+        if script.count(end) != 1:
+            raise ValueError("expected a single asset URL fallback")
+        script = script.replace(end, end[:-1] + ')}')
+    marker = "const colors="
+    if script.count(marker) != 1:
+        raise ValueError("expected one marker before the asset initialization")
+    declaration = 'const batchAssetVersions=' + json.dumps(versions, separators=(",", ":")) + ';\n'
+    script = script.replace(marker, declaration + marker, 1)
+    version = hashlib.sha256(script.encode("utf-8")).hexdigest()[:12]
+    html, count = re.subn(r'js/game\.js\?v=[^"]+', f'js/game.js?v={version}', html)
+    if count != 1:
+        raise ValueError("expected a single script URL")
+    return script, html
+
+
 def build(dev,manifest,review,output):
     output=output.resolve()
     if output.exists() or output.is_relative_to(dev.resolve().parent): raise ValueError("new external output required")
@@ -77,9 +112,10 @@ def build(dev,manifest,review,output):
         script=(stage/"js/game.js").read_text(encoding="utf-8")
         if script.count("const key='mira-batch-local';")!=1: raise ValueError("unexpected key")
         script=script.replace("const key='mira-batch-local';","const key='mira-dev-v120';")
-        (stage/"js/game.js").write_text(script,encoding="utf-8")
         html=(stage/"index.html").read_text(encoding="utf-8")
         html=html.replace("<header>✦ ゆめいろデザイナー ✦</header>","<header>✦ ゆめいろデザイナー 開発検証版 ✦</header>")
+        script, html = cache_bust(stage, script, html)
+        (stage/"js/game.js").write_text(script, encoding="utf-8")
         (stage/"index.html").write_text(html,encoding="utf-8")
         (stage/"batch-registration.json").unlink()
         (stage/".nojekyll").touch()

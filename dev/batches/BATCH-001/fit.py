@@ -7,6 +7,8 @@ from PIL import Image
 from scipy.ndimage import binary_dilation, gaussian_filter, label, map_coordinates, maximum_filter
 
 ROOT = Path(__file__).resolve().parent
+BASE = ROOT.parents[1] / "assets/layers/base.png"
+NECK_Y = 443
 LABELS = {
     'T03': ('top', 'リボンパフスリーブブラウス'),
     'B03': ('bottom', 'レースフレアスカート'),
@@ -53,6 +55,92 @@ def ramp(data,low,high):
     return x*x*(3-2*x)
 
 
+def remap_rows(art, origin, rows):
+    """Refit the fabric at each landmark, keeping premultiplied edges clean."""
+    rgba = np.asarray(art, dtype=np.float32)
+    height, width = rgba.shape[:2]
+    y, x = np.indices((height, width), dtype=np.float32)
+    x += origin[0]
+    y_canvas = y + origin[1]
+    edges = np.asarray(rows)
+    source_x = edges[0, 1::2]
+    offsets = np.stack([
+        np.interp(y_canvas[:, 0], edges[:, 0], edges[:, j])
+        for j in range(2, len(edges[0]), 2)
+    ], axis=1)
+    sx = np.stack([
+        np.interp(row, source_x + shift, source_x, left=np.nan, right=np.nan) - origin[0]
+        for row, shift in zip(x, offsets)
+    ])
+    sx = np.where(np.isnan(sx), x - origin[0], sx)
+    alpha = rgba[:, :, 3:4]
+    fields = np.concatenate((rgba[:, :, :3] * alpha / 255, alpha), axis=-1)
+    result = np.stack([
+        map_coordinates(field, (y, sx), order=1) for field in fields.transpose(2, 0, 1)
+    ], axis=-1)
+    np.divide(result[:, :, :3] * 255, result[:, :, 3:4],
+              out=result[:, :, :3], where=result[:, :, 3:4] > 0)
+    return Image.fromarray(np.rint(result).clip(0, 255).astype(np.uint8))
+
+
+def fit_sleeves(art, origin, ident):
+    # Bends and cuff allowances follow the two fixed arms in canvas coordinates.
+    if ident == 'T03':
+        shifts = [(710,0,0,0,0),(731,0,9,-10,0),(748,0,6,-8,0),(772,0,0,0,0)]
+    else:
+        shifts = [(645,0,0,0,0),(690,-5,0,0,5),(728,-3,2,-2,3),
+                  (770,-6,1,-1,6),(800,-12,3,-3,12),(835,-7,8,-8,7),
+                  (856,-5,13,-14,5),(879,-5,31,-31,5),
+                  (900,-4,39,-39,4),(917,0,24,-24,0),(928,0,12,-12,0),
+                  (950,0,0,0,0)]
+    columns = ((200, 372, 438, 510, 690, 762, 828, 1000) if ident == 'T03'
+               else (200, 352, 402, 510, 690, 798, 848, 1000))
+    rows = []
+    for y, left_outer, left_inner, right_inner, right_outer in shifts:
+        offsets = (0, left_outer, left_inner, 0, 0, right_inner, right_outer, 0)
+        rows.append([y] + [value for pair in zip(columns, offsets) for value in pair])
+    return remap_rows(art, origin, rows)
+
+
+def fit_neck(art, mask, origin, ident):
+    base = Image.open(BASE).convert('RGBA')
+    x0, y0 = origin
+    width, height = art.size
+    neck = np.zeros((height + y0 - NECK_Y, width, 4), dtype=np.uint8)
+    cols = np.arange(555, 642)
+    rows = np.arange(NECK_Y, 510)
+    patch = np.asarray(base.crop((555-109, NECK_Y-61, 642-109, 510-61))).copy()
+    # Trace the lower edge of the chin so the clothing contains only neck skin.
+    chin = np.interp(cols, [555,565,580,597,604,620,633,641],
+                     [447,451,457,463,462,457,451,448])
+    patch[rows[:, None] < chin] = 0
+    neck[:len(rows), cols-x0] = patch
+    result = Image.fromarray(neck)
+    result.alpha_composite(art, (0, y0-NECK_Y))
+    tint = Image.new('L', result.size)
+    tint.paste(mask, (0, y0-NECK_Y))
+    if ident == 'D02':
+        # The opening exposes the center of the neck. Leave the sides of the
+        # rear collar visible and keep the cream front lip over the neck.
+        yy, xx = np.indices((56, len(cols)))
+        y = yy + 470
+        front = np.interp(cols, [555,563,575,588,600,612,625,637,641],
+                          [501,508,515,519,523,520,516,508,503])
+        coverage = np.minimum.reduce([
+            np.broadcast_to(ramp(cols, 555, 558), xx.shape),
+            np.broadcast_to(1-ramp(cols, 638, 641), xx.shape),
+            ramp(y, 470, 476),
+            1-ramp(y-front, -2.8, 0.3),
+        ])
+        color = np.asarray(base.crop((555-109, 471-61, 642-109, 472-61)))[0, :, :3]
+        shadow = np.clip((y-471)/52, 0, 1)[..., None] * np.array([13, 16, 15])
+        overlay = np.dstack((np.clip(color-shadow, 0, 255), np.rint(coverage*255))).astype(np.uint8)
+        result.alpha_composite(Image.fromarray(overlay), (555-x0, 470-NECK_Y))
+        tint_array = np.array(tint)
+        tint_array[470-NECK_Y:526-NECK_Y, cols-x0] *= (coverage == 0)
+        tint = Image.fromarray(tint_array)
+    return result, tint, [x0, NECK_Y]
+
 def make_mask(im, ident):
     r,g,b,a = np.asarray(im).astype(np.float32).transpose(2,0,1)
     if ident=='D02':
@@ -77,8 +165,20 @@ def main():
         else:
             size,origin=((572,537),[315,455]) if ident=='T03' else ((640,485),[280,835])
             art=source.crop(source.getchannel('A').getbbox()).resize(size,Image.Resampling.LANCZOS)
+        if ident == 'B03':
+            # Raise only the waist at the center of the skirt; keep the lace hem.
+            waist = art.crop((0, 0, art.width, 110))
+            padded = Image.new('RGBA', (art.width, art.height+5))
+            padded.paste(waist.resize((art.width, 115), Image.Resampling.LANCZOS), (0, 0))
+            padded.paste(art.crop((0, 110, art.width, art.height)), (0, 115))
+            art = padded
+            origin[1] -= 5
+            mask = make_mask(art, ident)
+        else:
+            art = fit_sleeves(art, origin, ident)
+            art, mask, origin = fit_neck(art, make_mask(art, ident), origin, ident)
         art.save(directory/'art.png')
-        make_mask(art,ident).save(directory/'mask.png')
+        mask.save(directory/'mask.png')
         thumb=art.copy()
         thumb.thumbnail((200,160),Image.Resampling.LANCZOS)
         thumb.save(directory/'thumb.png')

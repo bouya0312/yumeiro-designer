@@ -10,9 +10,15 @@ Ver.0.16.0 開発検証版の衣装制作と検査記録です。各衣装の `s
 
 `review-01` と `review-02` に原寸合成、部分拡大、色・柄変更、背景差と各回の判定を保存しました。`preflight-01.json` と `preflight-02.json` は登録前のゲート結果です。
 
-リポジトリのルートから次を実行すると、2回目で承認された素材を登録し、既存描画の回帰検査と新規衣装のブラウザ検査を通した公開用ファイルを生成します。
+リポジトリのルートから次を実行すると、再製作後の最終検査で承認された素材を登録し、既存描画の回帰検査と新規衣装のブラウザ検査を通した公開用ファイルを生成します。
 
 ```sh
 batch=dev/batches/BATCH-001
-python dev/tools/batch_publish.py "$batch/manifest.json" "$batch/review-02/review-approved.json" /tmp/yumeiro-batch-001
+python dev/tools/batch_publish.py "$batch/manifest.json" "$batch/review-04/review-approved.json" /tmp/yumeiro-batch-001
 ```
+
+## 襟・袖規格適用後の再製作
+
+生成原本から再フィットしました。T03 はあご下と襟がつながるよう首を収め、左右の短い袖口を調整しました。B03 はウエストを 5 px 上げてトップスとの重なりを確保し、裾とレースの位置を維持しました。D02 は襟の開口部に首を描き込み、左右の袖を肩から袖口まで素体に合わせました。初回の再合成で残った D02 の袖口内側のはみ出しと首の陰影を再調整しました。
+
+`review-03` に初回判定、`review-04` に最終判定と組み合わせ・色柄の比較画像を保存しました。公開パッケージを再生成するときは `review-04/review-approved.json` を指定します。
