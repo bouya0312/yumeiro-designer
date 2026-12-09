@@ -48,6 +48,67 @@
         "source.png": "38aaf3099e98229688bd09ed4a90f47df76167188f2a547094b098cbcf96669a",
         "thumb.png": "8945ed37ba5de58ba316098df4e351be84f15c7140f1e08f303859b71ac915fa"
       }
+    },
+    {
+      "revision": 4,
+      "verdict": "fail",
+      "notes": "パフ袖の頂点を下げた。襟側への高さの移行が急で、仕上げ角度の調整が必要。",
+      "extra_revision_reason": "実機で指摘された肩の高さを、原画の局所調整で改善するため。",
+      "sha256": {
+        "art.png": "e6eeeb895490d183a923a8d6c80fe861b1777a790818ed1cfda8d0217e237a7b",
+        "mask.png": "9ebebc567f6a20d8a81ab66fca6e137f518962dc37ed4c55e3d8806b8868b4b8",
+        "source.png": "38aaf3099e98229688bd09ed4a90f47df76167188f2a547094b098cbcf96669a",
+        "thumb.png": "64c86cf571cf4b03d2821a522f8f781875b5d0deff266a376454ea8aec35b0f5"
+      }
+    },
+    {
+      "revision": 5,
+      "verdict": "fail",
+      "notes": "襟を合成した後の変形も試した。D03で襟の脇に素体側の紫が見え、先に肩を調整する方式に戻した。",
+      "extra_revision_reason": "実機で指摘された肩の高さを、原画の局所調整で改善するため。",
+      "sha256": {
+        "art.png": "628cc43909e6469a95d8552bf7935b2621da8304039e4fd2471cbc855ebc33e3",
+        "mask.png": "74fd076396ba53d669be43919ae4fe259e6e6825a16e9348db02240e9f74fdf0",
+        "source.png": "38aaf3099e98229688bd09ed4a90f47df76167188f2a547094b098cbcf96669a",
+        "thumb.png": "15df5f8dac2e7b5e48b1d5902ebf8bde5bbe0bb3cb26029342958a4ea29e7d4f"
+      }
+    },
+    {
+      "revision": 6,
+      "verdict": "fail",
+      "notes": "肩の高さは適合。引き下げた襟脇に灰色の裏布が三角形に見えたため、T04のみ襟内を再調整。",
+      "extra_revision_reason": "前回の実機指摘で解消した裏布の露出を再発させないため。",
+      "sha256": {
+        "art.png": "77364ae22f507ced2583a928fb5e070ca6ab730281685cb6087140e56bdd502c",
+        "mask.png": "78aab2b23f9d9754714c99cc51c09df7d4dd57816cec7d4d8153181627f29906",
+        "source.png": "38aaf3099e98229688bd09ed4a90f47df76167188f2a547094b098cbcf96669a",
+        "thumb.png": "63b1f993f0694f2608812b2b39a08c09287035e3d7926783bc05255119c45493"
+      }
+    },
+    {
+      "revision": 7,
+      "verdict": "fail",
+      "notes": "裏布を除去した後、縁取りの両端だけが細く突出した。",
+      "extra_revision_reason": "襟端だけの追加補正で自然な丸みに戻せるため。",
+      "sha256": {
+        "art.png": "e67ee0b5b30f7fcd5954e17150cbbea78d9f098654c824b6a3d368f33d3f8109",
+        "mask.png": "78aab2b23f9d9754714c99cc51c09df7d4dd57816cec7d4d8153181627f29906",
+        "source.png": "38aaf3099e98229688bd09ed4a90f47df76167188f2a547094b098cbcf96669a",
+        "thumb.png": "0d59433206c8211939ed329e86fdc6f1e02288c9407f303f406b406a96288ffa"
+      }
+    },
+    {
+      "revision": 8,
+      "verdict": "pass",
+      "final_verdict": "pass",
+      "notes": "肩の輪郭を約40画素下げ、上腕へ滑らかにつなげた。襟の縁取りを整え、白袖・金具・肌の固定色を確認。",
+      "extra_revision_reason": "不自然な肩の高さを対象に、襟と接続する肩の局所補正と原寸再確認を実施。",
+      "sha256": {
+        "art.png": "1d8f8437db5721609c76e7bacdcba46ec010c15606351437eaafcb37fc0c1ede",
+        "mask.png": "78aab2b23f9d9754714c99cc51c09df7d4dd57816cec7d4d8153181627f29906",
+        "source.png": "38aaf3099e98229688bd09ed4a90f47df76167188f2a547094b098cbcf96669a",
+        "thumb.png": "957be84e1d8ce7bacd148a8be585db09476ddefbfd2e532d36acf2e93e628fc4"
+      }
     }
   ],
   "B04": [
@@ -136,6 +197,43 @@
         "mask.png": "d435dfe8149ed566ae303c0e9cb04136b720f47adf46f617c0c6327701d53b0e",
         "source.png": "324431cbd68cb3a0dc5e9ae25b7f50c15267539f9f5c61983bc56fe70259f82a",
         "thumb.png": "5a208f2cda42edb3526c4cd2acb414d5d19fe5e81efbc2aed01f8f674b5b2511"
+      }
+    },
+    {
+      "revision": 6,
+      "verdict": "fail",
+      "notes": "パフ袖の頂点を下げた。襟側への高さの移行が急で、仕上げ角度の調整が必要。",
+      "extra_revision_reason": "実機で指摘された肩の高さを、原画の局所調整で改善するため。",
+      "sha256": {
+        "art.png": "ac0aecf2694efaec7b234971fae430b918a38b6e87f8d66fea0026eaf072e83d",
+        "mask.png": "e28152926e7adcdcb4f5cf6a93a1130bb130baeb2ba451ef5534fb2f09c04f35",
+        "source.png": "324431cbd68cb3a0dc5e9ae25b7f50c15267539f9f5c61983bc56fe70259f82a",
+        "thumb.png": "2daa027001027072d51602c47a72d028c09f84fa4209c6f2dda921d9ef8eb9ea"
+      }
+    },
+    {
+      "revision": 7,
+      "verdict": "fail",
+      "notes": "襟を合成した後の変形も試した。D03で襟の脇に素体側の紫が見え、先に肩を調整する方式に戻した。",
+      "extra_revision_reason": "実機で指摘された肩の高さを、原画の局所調整で改善するため。",
+      "sha256": {
+        "art.png": "3fcff609fd33f3e1d021f2bc4a3e448ff83e11cad02dd78948c3a3e7888b2116",
+        "mask.png": "69d44d6e34e3fb1c31a98729e223fbb8a7dd3f24b8072322304d66b543801ebb",
+        "source.png": "324431cbd68cb3a0dc5e9ae25b7f50c15267539f9f5c61983bc56fe70259f82a",
+        "thumb.png": "1eebf8490daee2dd4fbbf4d83c994c0b8393fa8cc5b079e00e75c6ffabb37364"
+      }
+    },
+    {
+      "revision": 8,
+      "verdict": "pass",
+      "final_verdict": "pass",
+      "notes": "肩の輪郭を約52画素下げ、パフの丸みと花飾りを保った。襟・袖口と肌、明暗とチェック柄の適用を確認。",
+      "extra_revision_reason": "不自然な肩の高さを対象に、襟と接続する肩の局所補正と原寸再確認を実施。",
+      "sha256": {
+        "art.png": "ac0aecf2694efaec7b234971fae430b918a38b6e87f8d66fea0026eaf072e83d",
+        "mask.png": "e28152926e7adcdcb4f5cf6a93a1130bb130baeb2ba451ef5534fb2f09c04f35",
+        "source.png": "324431cbd68cb3a0dc5e9ae25b7f50c15267539f9f5c61983bc56fe70259f82a",
+        "thumb.png": "2daa027001027072d51602c47a72d028c09f84fa4209c6f2dda921d9ef8eb9ea"
       }
     }
   ]

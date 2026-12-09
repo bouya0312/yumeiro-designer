@@ -1,0 +1,18 @@
+{
+  "T04": {
+    "median_shoulder_lowering_px": {
+      "left": 39,
+      "right": 40
+    },
+    "identical_art_at_or_below_y": 625,
+    "identical_neck_core_through_y": 502
+  },
+  "D03": {
+    "median_shoulder_lowering_px": {
+      "left": 52,
+      "right": 53
+    },
+    "identical_art_at_or_below_y": 625,
+    "identical_neck_core_through_y": 502
+  }
+}

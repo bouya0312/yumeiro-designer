@@ -92,6 +92,24 @@ def tint_mask(art, ident):
     return Image.fromarray(np.rint(255*blurred*(~fixed)).astype(np.uint8))
 
 
+def fit_shoulders(art, origin, ident):
+    """Lower the sleeve caps to the fixed shoulders and blend into the puffs."""
+    bx, by = origin
+    last = 625-by
+    crop = art.crop((0, 0, art.width, last))
+    y, x = np.indices((crop.height, crop.width), dtype=np.float32)
+    across = np.minimum(x+bx, 1200-x-bx)
+    landmarks = [345, 385, 410, 430, 450, 470, 490, 505, 520, 534]
+    if ident == 'T04':
+        drops = [0, 6, 22, 38, 39, 43, 42, 36, 8, 0]
+    else:
+        drops = [0, 3, 8, 27, 51, 56, 51, 29, 8, 0]
+    shift = PchipInterpolator(landmarks, drops)(np.clip(across, landmarks[0], landmarks[-1]))
+    # Use the inverse map so the upper fabric moves down and the cuff stays fixed.
+    source_y = y-shift*(1-ramp(y+by, 510, 624))
+    art.paste(sample(crop, x, source_y), (0, 0))
+
+
 def fit_cuffs(art, origin, ident):
     """Spread each cuff over both arm edges while retaining the puff above it."""
     bx, by = origin
@@ -158,6 +176,16 @@ def finish_neck(art, mask, origin, ident):
     collar = np.array(output.crop(box))
     # Cut away the visible interior panel, then occlude the rear rim with the
     # neck and upper chest. The front trim remains outside this cutout.
+    if ident == 'T04':
+        # Remove the gray backing exposed between the shifted trim and skin.
+        across = np.minimum(x, 1200-x)
+        trim = np.interp(across, [508, 515, 529, 545, 560, 580, 600],
+                         [505, 514, 518, 524, 529, 533, 534])
+        c_r,c_g,c_b = collar[:,:,:3].astype(np.int16).transpose(2,0,1)
+        gray = (1-ramp(c_r-c_b, 12, 27))*(1-ramp(c_g-c_b, 2, 9))
+        backing = gray*ramp(across, 509, 515)*(1-ramp(y-trim, -.3, 1.2))
+        round_ends = ramp(across, 501, 510)*(1-ramp(across, 520, 528))*(1-ramp(y, 503, 510))
+        coverage = np.maximum.reduce([coverage, backing, np.broadcast_to(round_ends, coverage.shape)])
     collar[:,:,3] = np.rint(collar[:,:,3]*(1-coverage))
     skin[:,:,3] = np.rint(skin[:,:,3]*coverage)
     interior = Image.fromarray(skin)
@@ -175,6 +203,7 @@ def main():
         folder=ROOT/ident
         art=fit(clean(folder/'source.png'),size,ident)
         if category!='bottom':
+            fit_shoulders(art,origin,ident)
             fit_cuffs(art,origin,ident)
         mask=tint_mask(art,ident)
         if category!='bottom':
