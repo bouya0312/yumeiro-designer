@@ -17,16 +17,16 @@ const configCode=source.slice(source.indexOf('const clothingCatalog ='),source.i
 const {clothingCatalog,buildCatalog,resolveDrawLayer}=vm.runInNewContext(configCode+';({clothingCatalog,buildCatalog,resolveDrawLayer})');
 test('legacy IDs and order remain stable',()=>{
  const c=clothingCatalog.categories;
- assert.equal(c.top.map(x=>x.id).join(','),'T01,T02');
- assert.equal(c.bottom.map(x=>x.id).join(','),'B01,B02');
- assert.equal(c.shoes.map(x=>x.id).join(','),'S01,S02');
+ assert.equal(c.top.slice(0,2).map(x=>x.id).join(','),'T01,T02');
+ assert.equal(c.bottom.slice(0,2).map(x=>x.id).join(','),'B01,B02');
+ assert.equal(c.shoes.slice(0,2).map(x=>x.id).join(','),'S01,S02');
  assert.equal(c.wrist[0].id,'W01');assert.equal(c.hair[0].id,'H01');assert.equal(c.dress[0].id,'D01');
  const b=buildCatalog(clothingCatalog);
  const s=Object.fromEntries(Object.keys(c).map(k=>[k,{visible:k!=='dress',design:0}]));
  assert.equal(b.order.map(x=>resolveDrawLayer(x,b.slotMap,clothingCatalog,s)?.name).filter(Boolean).join(','),'tail_left.png,tail_right.png,base.png,shoes_01_left.png,shoes_01_right.png,bottom_01_art.png,top_01_art.png,acc_01_left.png,acc_01_right.png,lock_left.png,lock_right.png,bangs.png,bow_left.png,bow_right.png,charm_left.png,charm_right.png');
 });
 test('new variant uses its own layers without changing old indices',()=>{
- const c=copy(clothingCatalog);c.categories.dress.push({id:'D02',label:'test',layers:[{role:'front',art:'dress_02_art.png',origin:[0,0],tint:true}]});
+ const c=copy(clothingCatalog);c.categories.dress=c.categories.dress.slice(0,1);c.categories.dress.push({id:'D02',label:'test',layers:[{role:'front',art:'dress_02_art.png',origin:[0,0],tint:true}]});
  const b=buildCatalog(c),s={dress:{visible:true,design:1}};
  assert.equal(resolveDrawLayer('dress:rear',b.slotMap,c,s),null);
  assert.equal(resolveDrawLayer('dress:front',b.slotMap,c,s).name,'dress_02_art.png');

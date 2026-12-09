@@ -55,14 +55,5 @@ jobs:
           name: yumeiro-development-pages
           path: ${{ runner.temp }}/yumeiro-pages/
           include-hidden-files: true
-      - name: Verify and package BATCH-001
-        if: ${{ hashFiles('dev/batches/BATCH-001/review-06/review-approved.json') != '' }}
-        run: |
-          batch=dev/batches/BATCH-001
-          python dev/tools/batch_publish.py "$batch/manifest.json" "$batch/review-06/review-approved.json" "$RUNNER_TEMP/yumeiro-batch-001"
-      - uses: actions/upload-artifact@v4
-        if: ${{ hashFiles('dev/batches/BATCH-001/review-06/review-approved.json') != '' }}
-        with:
-          name: yumeiro-batch-001-pages
-          path: ${{ runner.temp }}/yumeiro-batch-001/
-          include-hidden-files: true
+      - name: Verify promoted BATCH-001
+        run: python dev/tools/verify_promoted_batch.py "$RUNNER_TEMP/yumeiro-pages"
