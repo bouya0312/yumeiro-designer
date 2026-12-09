@@ -41,8 +41,17 @@ def review_valid(root,item,verdict,engine):
             return False
         if not str(verdict.get("reviewer","")).strip() or not str(verdict.get("notes","")).strip():
             return False
-        if type(verdict.get("attempt"))!=int or not 1<=verdict["attempt"]<=3:
+        attempt = verdict.get("attempt")
+        if type(attempt) is not int or attempt < 1:
             return False
+        if attempt > 3:
+            history = json.loads(safe_file(root, "history.json").read_text(encoding="utf-8"))[item["id"]]
+            if [row["revision"] for row in history] != list(range(attempt)):
+                return False
+            if history[-1]["verdict"] != "pass" or any(
+                not row.get("extra_revision_reason", "").strip() for row in history[3:]
+            ):
+                return False
         evidence=verdict.get("evidence",{})
         required={"original.png","light.png","dark.png",*[f"pattern-{i}.png" for i in range(1,6)],
                   *["sheet-"+bg+".png" for bg in ("ffffff","382c45","c9e9f4")],
@@ -87,6 +96,19 @@ def prepare(dev,manifest_path,output,review_path=None):
         items.append(entry)
         registered.append({"id":ident,"category":category,"index":index,"files":fingerprint(root,item),"metadata":metadata_hash(item),"engine":engine})
     if not registered: raise ValueError("no eligible candidates")
+    available = {item["category"]: set() for item in registered}
+    for item in registered:
+        available[item["category"]].add(item["id"])
+    coordinates = []
+    for preset in manifest.get("coordinates", []):
+        items = preset["items"]
+        if set(items) not in ({"top", "bottom"}, {"dress"}) or not preset["label"].strip():
+            raise ValueError("invalid coordinate")
+        if all(ident in available.get(category, ()) for category, ident in items.items()):
+            coordinates.append(preset)
+    if coordinates:
+        catalog.setdefault("coordinates", []).extend(coordinates)
+
     for name in files:
         if (dev/name).exists(): raise ValueError("existing asset collision: "+name)
     try:

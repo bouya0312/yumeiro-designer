@@ -1,0 +1,26 @@
+{
+  "items": [
+    {
+      "id": "T04",
+      "status": "preflight_pass",
+      "errors": [],
+      "visual_review": "pending",
+      "registration_allowed": false
+    },
+    {
+      "id": "B04",
+      "status": "preflight_pass",
+      "errors": [],
+      "visual_review": "pending",
+      "registration_allowed": false
+    },
+    {
+      "id": "D03",
+      "status": "preflight_pass",
+      "errors": [],
+      "visual_review": "pending",
+      "registration_allowed": false
+    }
+  ],
+  "all_preflight_pass": true
+}

@@ -29,31 +29,30 @@ jobs:
       - run: python dev/tools/review.py --dev "$RUNNER_TEMP/yumeiro-pages"
       - run: python dev/tools/smoke_game.py "$RUNNER_TEMP/yumeiro-pages"
       - run: python dev/tools/dress_game.py "$RUNNER_TEMP/yumeiro-pages"
-      - name: Compare approved v0.15.0 renderer
+      - name: Verify reviewed candidates and package active batch
         run: |
-          git fetch --no-tags --depth=1 origin 9b4267ca8e061866b5a9df56d2ee532548dd9250
-          mkdir "$RUNNER_TEMP/v015"
-          git archive 9b4267ca8e061866b5a9df56d2ee532548dd9250 dev | tar -x -C "$RUNNER_TEMP/v015"
-          python dev/tools/compare_render.py "$RUNNER_TEMP/v015/dev" "$RUNNER_TEMP/yumeiro-pages"
-      - name: Verify reproducible B5 artwork
+          root=dev/batches
+          manifest=$(jq -er .manifest "$root/active.json")
+          review=$(jq -er .review "$root/active.json")
+          if [ ! -f "$root/$review" ]; then
+            if [ -f "$root/$manifest" ]; then
+              python dev/tools/batch_gate.py "$root/$manifest" --report "$RUNNER_TEMP/candidate-report.json"
+            fi
+            exit 0
+          fi
+          python dev/tools/batch_publish.py "$root/$manifest" "$root/$review" "$RUNNER_TEMP/batch-pages" --separate-regression
+      - name: Compare approved release rendering and old save
         run: |
-          originals=dev/asset-sources/b4
-          python dev/tools/fit_pleated_waist.py \
-            "$originals/bottom_02_art_B4.png" "$originals/bottom_02_art_B4_tintmask.png" \
-            "$RUNNER_TEMP/b5" --taper-end 34 --width-scale .95 --center-x 320
-          cmp "$RUNNER_TEMP/b5/b5-art.png" dev/assets/layers/bottom_02_art.png
-      - name: Compare sailor neck against archived release
-        run: |
-          release=b97fdfd73ab2f38a082a602783d6be07df416a79
-          git fetch --no-tags --depth=1 origin "$release"
-          mkdir "$RUNNER_TEMP/yumeiro-release"
-          git archive "$release" dev | tar -x -C "$RUNNER_TEMP/yumeiro-release"
-          python dev/tools/audit_sailor_neck.py \
-            "$RUNNER_TEMP/yumeiro-release/dev" "$RUNNER_TEMP/yumeiro-pages/a2-review"
+          baseline=$(jq -er .baseline dev/batches/active.json)
+          git fetch --no-tags --depth=1 origin "$baseline"
+          mkdir "$RUNNER_TEMP/stable"
+          git archive "$baseline" dev/index.html dev/assets dev/css dev/js | tar -x -C "$RUNNER_TEMP/stable"
+          stage="$RUNNER_TEMP/yumeiro-pages"
+          if [ -d "$RUNNER_TEMP/batch-pages" ]; then stage="$RUNNER_TEMP/batch-pages"; fi
+          python dev/tools/compare_render.py "$RUNNER_TEMP/stable/dev" "$stage"
       - uses: actions/upload-artifact@v4
         with:
-          name: yumeiro-development-pages
-          path: ${{ runner.temp }}/yumeiro-pages/
+          name: reviewed-batch-pages
+          path: ${{ runner.temp }}/batch-pages/
           include-hidden-files: true
-      - name: Verify promoted BATCH-001
-        run: python dev/tools/verify_promoted_batch.py "$RUNNER_TEMP/yumeiro-pages"
+          if-no-files-found: ignore

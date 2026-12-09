@@ -28,7 +28,7 @@ def candidate_cases(category,index,counts):
         for i in range(counts[other]):
             yield f"with-{other}-{i}",{category:{"visible":True,"design":index},other:{"visible":True,"design":i}}
 
-def render(stage,output,root):
+def render(stage,output,root,compact=False):
     root=root.resolve();output=output.resolve()
     if not output.is_relative_to(root) or output==root: raise ValueError("evidence must be inside candidate root")
     manifest=json.loads((stage/"batch-registration.json").read_text(encoding="utf-8"))
@@ -56,9 +56,20 @@ def render(stage,output,root):
                 path.write_bytes(base64.b64decode(data))
                 with Image.open(path) as im:
                     if im.size!=SIZE or im.mode!="RGBA": raise ValueError("invalid render")
+                    if compact:
+                        im.load()
+                        im.save(path, optimize=True)
                 frames.append((path,label))
             for bg in BACKGROUNDS:
                 contact_sheet([(p,bg,label) for p,label in frames],directory/("sheet-"+bg[1:]+".png"))
+            if compact:
+                # Combination renders are retained in the lossless contact sheets.
+                # Their full-size SHA-256s allow rerendered files to be checked.
+                combinations = {p.name:digest(p) for p,label in frames if label.startswith("with-")}
+                (directory/"combination-hashes.json").write_text(json.dumps(combinations,indent=2)+"\n")
+                for path,label in frames:
+                    if label.startswith("with-"):
+                        path.unlink()
             with Image.open(directory/"original.png") as im:
                 for name,box in REGIONS.items():
                     im.crop(box).save(directory/("detail-"+name+".png"))
@@ -72,4 +83,5 @@ if __name__=="__main__":
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument("stage",type=Path);p.add_argument("output",type=Path)
     p.add_argument("--root",type=Path,required=True)
-    a=p.parse_args();render(a.stage,a.output,a.root)
+    p.add_argument("--compact", action="store_true")
+    a=p.parse_args();render(a.stage,a.output,a.root,a.compact)

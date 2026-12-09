@@ -34,7 +34,7 @@ test('new variant uses its own layers without changing old indices',()=>{
  c.categories.dress[1].id='D01';assert.throws(()=>buildCatalog(c));
 });
 test('recommended coordinates switch between dresses and separates',()=>{
- const applyCoordinate=vm.runInNewContext(source.slice(source.indexOf('function applyCoordinate('),source.indexOf('for(const [i,d] of dressCatalog.entries())'))+';applyCoordinate',{applyWear});
+ const applyCoordinate=vm.runInNewContext(source.slice(source.indexOf('function applyCoordinate('),source.indexOf('const manifestCoordinates='))+';applyCoordinate',{applyWear});
  const s=fresh();s.hair.visible=false;applyCoordinate(s,{dress:0});assert.equal(s.dress.visible,true);assert.equal(s.top.visible,false);assert.equal(s.bottom.visible,false);
  applyCoordinate(s,{top:1,bottom:1});assert.equal(s.dress.visible,false);assert.equal(s.top.visible,true);assert.equal(s.bottom.visible,true);assert.equal(s.hair.visible,false);
 });

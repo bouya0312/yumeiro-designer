@@ -1,0 +1,92 @@
+{
+  "T04": [
+    {
+      "revision": 0,
+      "verdict": "fail",
+      "notes": "脇に紫の素体衣装が露出し、襟内の首に段差。",
+      "sha256": {
+        "source.png": "38aaf3099e98229688bd09ed4a90f47df76167188f2a547094b098cbcf96669a",
+        "art.png": "3a86f337ff2fbadfbe6f38b41f4e0a2c687f81cb927f5a2275135f2d6822b906",
+        "mask.png": "49e10c316ac15bb23f0641977a13e70c0c223f3806d6f19ecbdebc48d9ae76d7",
+        "thumb.png": "1bfe3ef391e2632297cd1009e9cc71fc58d3e68dc21379cba6ff0877e200d3d7"
+      }
+    },
+    {
+      "revision": 1,
+      "verdict": "pass",
+      "notes": "胴幅と襟内の首を調整。紫の脇の露出を解消し、濃色とチェックで金具・白袖・肌を確認。",
+      "sha256": {
+        "source.png": "38aaf3099e98229688bd09ed4a90f47df76167188f2a547094b098cbcf96669a",
+        "art.png": "4c23e111aeb5768be7b4631541f0a988c531032d0f5b96700b8aad9b49846688",
+        "mask.png": "2b4f7f21fc86be7a942fe849a3c64a35095a555ac3ee91a1188727927713d05d",
+        "thumb.png": "5e89668e5ee763639bfdc54ddcc7236027b03d94ae190a964f3a1bbc43118c67"
+      },
+      "final_verdict": "pass",
+      "final_review": "首を襟の奥と手前の間に配置。左右肩・脇・袖口と既存スカートとの腰の重なりを確認。白袖、襟、金具、肌を保持。"
+    }
+  ],
+  "B04": [
+    {
+      "revision": 0,
+      "verdict": "fit-pass-styling-pending",
+      "notes": "初回の腰の重なりと段フリルを目視。色と柄は最終確認待ち。",
+      "sha256": {
+        "source.png": "cbdeadce4001379090bc550f803e3571f737f05b2de5c40745e4d10a4eb18fb9",
+        "art.png": "35f1c64a44e277ff4402beb853007e72ae7e2f19433ccde1561e181956113f8c",
+        "mask.png": "bb430967637026cea617fb1c292df20c27f0135a043940eb0d6a7bab062ee6fa",
+        "thumb.png": "e40907bcd187d816c6b6ec7f3cfdfae44f1f844e8b3da0a760f963de33e19248"
+      },
+      "final_verdict": "pass",
+      "final_review": "T04と既存トップスとの腰の重なり、段フリルと裾を確認。明暗・柄変更でアイボリーと星の色を保持。"
+    }
+  ],
+  "D03": [
+    {
+      "revision": 0,
+      "verdict": "fail",
+      "notes": "胴の両脇に紫の素体衣装が露出し、開口部の肌の色に段差。",
+      "sha256": {
+        "source.png": "324431cbd68cb3a0dc5e9ae25b7f50c15267539f9f5c61983bc56fe70259f82a",
+        "art.png": "960c144d557bc82bf87b8baa6a86e456ab89a7c3af915fc21da7f2ca029949f5",
+        "mask.png": "ed44efd6bde9aed4bbf880c997be0fe4cd4e59ac175040bac9f516ea9285e6bf",
+        "thumb.png": "a93fe40ad4b323ace31c4cc2ca66e4c5bc4b1b1c14bb47462894308737b52499"
+      }
+    },
+    {
+      "revision": 1,
+      "verdict": "fail",
+      "notes": "胴幅と襟の開口部を調整し原寸で確認。濃色時にピーチ色が広範囲に残るためマスクは不合格。",
+      "sha256": {
+        "source.png": "324431cbd68cb3a0dc5e9ae25b7f50c15267539f9f5c61983bc56fe70259f82a",
+        "art.png": "0f22f86dc2105fce748348a6a8e2bc03d09f188b29e2fbc80f285f15c5700a88",
+        "mask.png": "fcbdb9b707d6b55661b9d4303d697b7a16ed0c4db70a98630eb230a03253df34",
+        "thumb.png": "90ebc2a99cf9bc764ad969e77bb6a3513ddf54d792fa4b2aa735a642df2c8253"
+      }
+    },
+    {
+      "revision": 2,
+      "verdict": "fail",
+      "notes": "ピーチ布地の着色を改善したが、濃色・チェックで裾に向かう布地ハイライトが金色の筋に見えた。",
+      "sha256": {
+        "source.png": "324431cbd68cb3a0dc5e9ae25b7f50c15267539f9f5c61983bc56fe70259f82a",
+        "art.png": "0f22f86dc2105fce748348a6a8e2bc03d09f188b29e2fbc80f285f15c5700a88",
+        "mask.png": "5e89848c5e5c09ee53816c2ebb6a6d24aee549cea7ee0e3ea5947405531d72e4",
+        "thumb.png": "90ebc2a99cf9bc764ad969e77bb6a3513ddf54d792fa4b2aa735a642df2c8253"
+      }
+    },
+    {
+      "revision": 3,
+      "verdict": "pass",
+      "notes": "原寸・拡大で角襟、あご下、肩、袖口、脇、裾を確認。濃色・チェックで布地の目立つ金色の筋を解消し、花、黄リボン、金色の裾、肌を保持。",
+      "extra_revision_reason": "不合格が光沢の一部に絞られ、原画や固定装飾を変更せず、限定的なマスク修正で改善できる見込みがあった。",
+      "final_verdict": "pass",
+      "final_review": "原寸・拡大で角襟、あご下、肩、袖口、脇、裾を確認。濃色・チェックで布地の目立つ金色の筋を解消し、花、黄リボン、金色の裾、肌を保持。",
+      "sha256": {
+        "source.png": "324431cbd68cb3a0dc5e9ae25b7f50c15267539f9f5c61983bc56fe70259f82a",
+        "art.png": "0f22f86dc2105fce748348a6a8e2bc03d09f188b29e2fbc80f285f15c5700a88",
+        "mask.png": "b40faae71a2ffbdc6d14756a2c59ef5304f11fedbc87472f6416074deb70c249",
+        "thumb.png": "90ebc2a99cf9bc764ad969e77bb6a3513ddf54d792fa4b2aa735a642df2c8253"
+      }
+    }
+  ]
+}

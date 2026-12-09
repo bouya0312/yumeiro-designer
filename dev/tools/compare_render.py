@@ -1,4 +1,4 @@
-"""Compare decoded RGBA output against the approved v0.15.0 renderer."""
+"""Compare decoded RGBA output against the approved renderer."""
 import argparse
 import os
 from pathlib import Path
@@ -6,12 +6,13 @@ from itertools import product
 from playwright.sync_api import sync_playwright
 from review import serve, SIZE
 
-def cases():
-    for top,bottom,shoes in product(range(2),repeat=3):
+def cases(counts):
+    tops, bottoms, dresses, footwear = (range(counts[k]) for k in ("top", "bottom", "dress", "shoes"))
+    for top,bottom,shoes in product(tops,bottoms,footwear):
         yield {"top":{"design":top},"bottom":{"design":bottom},"shoes":{"design":shoes}}
-    for shoes,color,pattern in product(range(2),(None,"#f7f7f7","#7184dd"),range(6)):
-        yield {"dress":{"visible":True,"design":0,"color":color,"pattern":pattern},"shoes":{"design":shoes}}
-    for top,bottom,color,pattern in product(range(2),range(2),(None,"#f7f7f7","#7184dd"),range(6)):
+    for dress,shoes,color,pattern in product(dresses,footwear,(None,"#f7f7f7","#7184dd"),range(6)):
+        yield {"dress":{"visible":True,"design":dress,"color":color,"pattern":pattern},"shoes":{"design":shoes}}
+    for top,bottom,color,pattern in product(tops,bottoms,(None,"#f7f7f7","#7184dd"),range(6)):
         yield {k:{"design":v,"color":color,"pattern":pattern} for k,v in (("top",top),("bottom",bottom))}
     for key in ("top","bottom","shoes","hair","wrist"):
         yield {key:{"visible":False}}
@@ -23,7 +24,34 @@ def run(old,new):
         pages=[browser.new_page(),browser.new_page()]
         for page,url in zip(pages,(old_url,new_url)):
             page.goto(url);page.wait_for_function("!document.querySelector('#gate').disabled",timeout=30000)
-        for index,patches in enumerate(cases(),1):
+        snapshot = """()=>({catalog:clothingCatalog.categories, layers:allLayers,
+                            presets:coordinateSets, tint:[...tintLayers], order, saveKey:key})"""
+        baseline, candidate = [page.evaluate(snapshot) for page in pages]
+        counts = {category: len(items) for category, items in baseline["catalog"].items()}
+        for category, items in baseline["catalog"].items():
+            assert candidate["catalog"][category][:len(items)] == items, category
+        if baseline["saveKey"] == "mira-v120":
+            assert candidate["saveKey"] in {"mira-v120","mira-dev-v120"}
+        assert candidate["order"] == baseline["order"]
+        retained = set(baseline["layers"])
+        assert [layer for layer in candidate["layers"] if layer in retained] == baseline["layers"]
+        for layer in retained:
+            assert (old/"assets/layers"/layer).read_bytes() == (new/"assets/layers"/layer).read_bytes(), layer
+        for layer in baseline["tint"]:
+            mask = layer.removesuffix(".png")+"_tintmask.png"
+            assert (old/"assets/layers"/mask).read_bytes() == (new/"assets/layers"/mask).read_bytes(), mask
+        for category,count in counts.items():
+            for index in range(count):
+                thumb = f"{category}{index}.png"
+                assert (old/"assets/thumbnails"/thumb).read_bytes() == (new/"assets/thumbnails"/thumb).read_bytes(), thumb
+        assert candidate["presets"][:len(baseline["presets"])] == baseline["presets"]
+        previous = pages[0].evaluate("""()=>{applyCoordinate(state,coordinateSets.at(-1));
+            document.querySelector('#save').click();return {raw:localStorage.getItem(key),state};}""")
+        pages[1].evaluate("raw=>localStorage.setItem(key,raw)",previous["raw"])
+        pages[1].reload()
+        pages[1].wait_for_function("!document.querySelector('#gate').disabled",timeout=30000)
+        assert pages[1].evaluate("state") == previous["state"]
+        for index,patches in enumerate(cases(counts),1):
             fingerprints=[]
             for page in pages:
                 size, digest=page.evaluate("""async patches=>{

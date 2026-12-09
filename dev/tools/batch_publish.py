@@ -23,6 +23,13 @@ def verify(stage,registered):
         config=page.evaluate("""()=>({size:[canvas.width,canvas.height],positions,allLayers,tintLayers:[...tintLayers],thumbnails:Object.entries(closetLabels).flatMap(([k,v])=>v.map((_,i)=>k+i+'.png'))})""")
         issues=validate(stage,config)
         if issues: raise ValueError(str(issues))
+        stage_before = page.locator("#stage").bounding_box()
+        scroll = page.locator("#controls").evaluate("""el=>{
+            el.scrollTop=el.scrollHeight;return [el.scrollTop,window.scrollY];
+        }""")
+        assert scroll[0] > 0 and scroll[1] == 0
+        assert page.locator("#stage").bounding_box() == stage_before
+        page.locator("#controls").evaluate("el=>{el.scrollTop=0}")
         for item in registered:
             k,index=item["category"],item["index"]
             page.evaluate("()=>{localStorage.clear();state=fresh();draw();update()}")
@@ -52,19 +59,19 @@ def verify(stage,registered):
             page.locator("#export").click()
             with page.expect_download() as info:
                 page.locator("#exportDownload").click()
-            with Image.open(info.value.path()) as im: assert im.size==SIZE and im.mode=="RGBA"
+            with Image.open(info.value.path()) as im:
+                assert im.format=="PNG" and im.size==SIZE and im.mode=="RGBA"
+                assert im.getchannel("A").getextrema()==(0,255)
             page.locator("#exportClose").click()
             page.locator("#parts button").nth(page.evaluate("k=>Object.keys(groups).indexOf(k)",k)).click()
             page.locator("#designs button").last.click()
             assert page.evaluate("k=>!state[k].visible",k)
             if k=="dress": assert page.evaluate("state.top.visible&&state.bottom.visible")
-        accepted={item["id"] for item in registered}
-        if {"T03","B03"}.issubset(accepted):
-            page.locator("#coordinateSets").get_by_role("button",name="リボン＆レースコーデ",exact=True).click()
-            assert page.evaluate("""() => ['top','bottom'].map(k=>clothingCatalog.categories[k][state[k].design].id).join(',')==='T03,B03' && state.top.visible && state.bottom.visible""")
-        if "D02" in accepted:
-            page.locator("#coordinateSets").get_by_role("button",name="クラシカルプリンセスワンピースコーデ",exact=True).click()
-            assert page.evaluate("""() => clothingCatalog.categories.dress[state.dress.design].id==='D02' && state.dress.visible && !state.top.visible && !state.bottom.visible""")
+        for preset in page.evaluate("clothingCatalog.coordinates || []"):
+            page.locator("#coordinateSets").get_by_role("button", name=preset["label"], exact=True).click()
+            assert page.evaluate("""items=>Object.entries(items).every(([k,id])=>
+                state[k].visible && clothingCatalog.categories[k][state[k].design].id===id)
+                && (!items.dress || (!state.top.visible && !state.bottom.visible))""", preset["items"])
         if errors: raise ValueError(str(errors))
         print("All registered candidate browser checks passed.")
 
@@ -75,6 +82,12 @@ def cache_bust(stage, script, html):
         for directory in ("layers", "thumbnails")
         for path in sorted((stage / "assets" / directory).glob("*.png"))
     }
+    previous = r"^const batchAssetVersions=.*;\n"
+    if re.search(previous, script, re.MULTILINE):
+        script = re.sub(previous, 'const batchAssetVersions=' + json.dumps(versions, separators=(",", ":")) + ';\n',
+                        script, count=1, flags=re.MULTILINE)
+        version = hashlib.sha256(script.encode("utf-8")).hexdigest()[:12]
+        return script, re.sub(r'js/game\.js\?v=[^"]+', f'js/game.js?v={version}', html)
     layer = "'assets/layers/'+n+'?v='"
     thumbnail = "'assets/thumbnails/'+k+'.png?v='"
     for prefix, lookup in (
@@ -101,14 +114,15 @@ def cache_bust(stage, script, html):
     return script, html
 
 
-def build(dev,manifest,review,output):
+def build(dev,manifest,review,output,compare=True):
     output=output.resolve()
     if output.exists() or output.is_relative_to(dev.resolve().parent): raise ValueError("new external output required")
     with tempfile.TemporaryDirectory() as tmp:
         stage=Path(tmp)/"reviewed"
         registered=prepare(dev,manifest,stage,review)
         verify(stage,registered)
-        compare_existing(dev,stage)
+        if compare:
+            compare_existing(dev,stage)
         script=(stage/"js/game.js").read_text(encoding="utf-8")
         if script.count("const key='mira-batch-local';")!=1: raise ValueError("unexpected key")
         script=script.replace("const key='mira-batch-local';","const key='mira-dev-v120';")
@@ -119,6 +133,7 @@ def build(dev,manifest,review,output):
         (stage/"index.html").write_text(html,encoding="utf-8")
         (stage/"batch-registration.json").unlink()
         (stage/".nojekyll").touch()
+        verify(stage,registered)
         shutil.copytree(stage,output)
     return registered
 
@@ -126,4 +141,5 @@ if __name__=="__main__":
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument("manifest",type=Path);p.add_argument("review",type=Path);p.add_argument("output",type=Path)
     p.add_argument("--dev",type=Path,default=Path(__file__).resolve().parents[1])
-    a=p.parse_args();print(json.dumps(build(a.dev,a.manifest,a.review,a.output),ensure_ascii=False))
+    p.add_argument("--separate-regression", action="store_true")
+    a=p.parse_args();print(json.dumps(build(a.dev,a.manifest,a.review,a.output,not a.separate_regression),ensure_ascii=False))

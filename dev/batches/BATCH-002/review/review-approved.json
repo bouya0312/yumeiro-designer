@@ -1,0 +1,122 @@
+{
+  "T04": {
+    "verdict": "pass",
+    "files": {
+      "T04/art.png": "4c23e111aeb5768be7b4631541f0a988c531032d0f5b96700b8aad9b49846688",
+      "T04/mask.png": "2b4f7f21fc86be7a942fe849a3c64a35095a555ac3ee91a1188727927713d05d",
+      "T04/source.png": "38aaf3099e98229688bd09ed4a90f47df76167188f2a547094b098cbcf96669a",
+      "T04/thumb.png": "5e89668e5ee763639bfdc54ddcc7236027b03d94ae190a964f3a1bbc43118c67"
+    },
+    "metadata": "40590a0849fd088e076853aad0b2a0c16f2d065fa56cc36fdbfa2f60f1800394",
+    "engine": "a7f6bf2ceb98d297161c6fa99b337d04e0adff9f94c6f81d2ead30c7aa0e90ca",
+    "attempt": 2,
+    "reviewer": "Codex",
+    "notes": "首を襟の奥と手前の間に配置。左右肩・脇・袖口と既存スカートとの腰の重なりを確認。白袖、襟、金具、肌を保持。",
+    "evidence": {
+      "review/T04/dark.png": "dab730fd994402b087323f1c723eae4de03a7e96fe60581d13513ef9fbc4bfa1",
+      "review/T04/detail-feet.png": "927aed77e99f7585e02f5986a2c887ca00e864c3ef1f65f7c0b90ae7b8c15560",
+      "review/T04/detail-hair.png": "39423bed5678c97d6fbf90825fed6fad4c03c811f4ead91719244a6826a00af8",
+      "review/T04/detail-hem.png": "4678c914016830b53f42e5d7d862df52e4df2fae13a993321e1a54ca982a9e44",
+      "review/T04/detail-neck-shoulders.png": "bf3f2ce52d84a99678e718051b7cad7db451ca71f8c1c906ac85b7dcf52a05d2",
+      "review/T04/detail-sleeves.png": "12c61546724a3ed015df55c908a06cdcddf47eb23c46990daff6ca04597446d5",
+      "review/T04/detail-waist.png": "38b8461fe955be83aa9721cb77661a75f066ec80a712a517c6260f3757b7317b",
+      "review/T04/light.png": "46d88e71ad15a64fa6ad45892a2e12b631d7dcb20c26fc7ec5c1d91c4f1b96c7",
+      "review/T04/original.png": "97e55c08cf94ee036733f60723f013e9a365f6f0ab77c09c4336e64584b6709f",
+      "review/T04/pattern-1.png": "190b8b6fbbe6a01fd78c479e62decc35d76443a960ada0040528bfdc0196c464",
+      "review/T04/pattern-2.png": "03ea5b109020640af103ecd7b624fa94b83d92189de3aec25a16483e46d737a3",
+      "review/T04/pattern-3.png": "1c54e94c2ed865588d9694541de7585417b0d28c62c45d5bcc39c54722ca270e",
+      "review/T04/pattern-4.png": "d3c8e63c8e4e19bd60243895d48413806624837a194f67e5024638d10a632d25",
+      "review/T04/pattern-5.png": "03516cba9a228b29b31aac64ea8ba6ded19ace751ae2151f31fe1f9f643fa78f",
+      "review/T04/sheet-382c45.png": "b0cc312d108d7a6f0fab7f7fc1121560662005c0156b94877d300e0a5a4a60ac",
+      "review/T04/sheet-c9e9f4.png": "e544a62df4855a7f82093355283ac6defbba20050c73ec4cb14793cca2a62b44",
+      "review/T04/sheet-ffffff.png": "ff1939a1421c83be1369a159b88a96e37a9468a054bc1028b65157cc5cece7cb"
+    },
+    "checks": {
+      "style": "pass",
+      "fit": "pass",
+      "layering": "pass",
+      "fixed_colors": "pass",
+      "thumbnail": "pass"
+    }
+  },
+  "B04": {
+    "verdict": "pass",
+    "files": {
+      "B04/art.png": "35f1c64a44e277ff4402beb853007e72ae7e2f19433ccde1561e181956113f8c",
+      "B04/mask.png": "bb430967637026cea617fb1c292df20c27f0135a043940eb0d6a7bab062ee6fa",
+      "B04/source.png": "cbdeadce4001379090bc550f803e3571f737f05b2de5c40745e4d10a4eb18fb9",
+      "B04/thumb.png": "e40907bcd187d816c6b6ec7f3cfdfae44f1f844e8b3da0a760f963de33e19248"
+    },
+    "metadata": "b81ff7e9481d525d2d8707a6e65be7b042149ba0f3aaa27e7bb60fbaa8c3d3a1",
+    "engine": "a7f6bf2ceb98d297161c6fa99b337d04e0adff9f94c6f81d2ead30c7aa0e90ca",
+    "attempt": 1,
+    "reviewer": "Codex",
+    "notes": "T04と既存トップスとの腰の重なり、段フリルと裾を確認。明暗・柄変更でアイボリーと星の色を保持。",
+    "evidence": {
+      "review/B04/dark.png": "d8380965a3bbd335e17d433a036510659977f394ab94dc5b1254859f9f77caa5",
+      "review/B04/detail-feet.png": "927aed77e99f7585e02f5986a2c887ca00e864c3ef1f65f7c0b90ae7b8c15560",
+      "review/B04/detail-hair.png": "bb290f489d42adcf80a94335848ae43a02aa4a9f994880186650ef54d121f359",
+      "review/B04/detail-hem.png": "c710488b0918804b8e1a97e904271343e2b393ce26bf85859269ab7ba25b1eee",
+      "review/B04/detail-neck-shoulders.png": "07f392add1e6c796ac7ba3890fd8978dcbbbce8a751d9dad35e4572955b1ad1d",
+      "review/B04/detail-sleeves.png": "8e0d3abd95511f8e41d3b353d5458519bd3c334c3ce27ab04e54884dc6f4338e",
+      "review/B04/detail-waist.png": "8b87ba975d052aad3e05d46472e6ddfebffdb6fa66e7197c25a7f6e5cf5243cc",
+      "review/B04/light.png": "2f0081acd320c27a829495a6a3dfe71b9e87cf877b6b04aa95b1c1ae45bf153f",
+      "review/B04/original.png": "59cfcdb555168dcdc11db1f174187e6203ad8347e8fa1402e3643d12216eea7d",
+      "review/B04/pattern-1.png": "c7da2b9d934a5f66166670241c27b99065cc01189cdb3682ab6d2603f259d19e",
+      "review/B04/pattern-2.png": "d401f331aae7befe47fe0095f31c3b0f44bd535d17f42c6ae2f4ea57dfc12d3a",
+      "review/B04/pattern-3.png": "a50424f3dcb839c9f44beb45b297b2c6e6d023593c091e233acc15cc5eed4bfb",
+      "review/B04/pattern-4.png": "63dbaea2bcd3634ff8b31534ca6d84d4f019f9b8258e92993aab09d1b5e0f177",
+      "review/B04/pattern-5.png": "ca50d443cbabf4cf92dcaa9f4b18725eead085b0554094077baf7067e70d831e",
+      "review/B04/sheet-382c45.png": "f1d3b61efb9faefba4c64e19c4151ce75308701b90aa00ed0b6943601fc77537",
+      "review/B04/sheet-c9e9f4.png": "cd94ddfd800b099c353a33e17ad6f1cd2fa513bc55a39c8e8e44690c203d7da8",
+      "review/B04/sheet-ffffff.png": "98242fbb2eaa2a9bfa11a7420e341d19c0846e9aeb7b0faa5c37d6197363f529"
+    },
+    "checks": {
+      "style": "pass",
+      "fit": "pass",
+      "layering": "pass",
+      "fixed_colors": "pass",
+      "thumbnail": "pass"
+    }
+  },
+  "D03": {
+    "verdict": "pass",
+    "files": {
+      "D03/art.png": "0f22f86dc2105fce748348a6a8e2bc03d09f188b29e2fbc80f285f15c5700a88",
+      "D03/mask.png": "b40faae71a2ffbdc6d14756a2c59ef5304f11fedbc87472f6416074deb70c249",
+      "D03/source.png": "324431cbd68cb3a0dc5e9ae25b7f50c15267539f9f5c61983bc56fe70259f82a",
+      "D03/thumb.png": "90ebc2a99cf9bc764ad969e77bb6a3513ddf54d792fa4b2aa735a642df2c8253"
+    },
+    "metadata": "4d98872dded812597120d8912164440e1f19bc4b9a28e7dd4628905c8a42cac1",
+    "engine": "a7f6bf2ceb98d297161c6fa99b337d04e0adff9f94c6f81d2ead30c7aa0e90ca",
+    "attempt": 4,
+    "reviewer": "Codex",
+    "notes": "原寸・拡大で角襟、あご下、肩、袖口、脇、裾を確認。濃色・チェックで布地の目立つ金色の筋を解消し、花、黄リボン、金色の裾、肌を保持。",
+    "evidence": {
+      "review-final-d03/D03/dark.png": "4aaa78efe5f84a675d47f1923694c142382cbe54629201de58b65c30045febe1",
+      "review-final-d03/D03/detail-feet.png": "927aed77e99f7585e02f5986a2c887ca00e864c3ef1f65f7c0b90ae7b8c15560",
+      "review-final-d03/D03/detail-hair.png": "7583af5f48468e698763b09379d0364502cad46e73abe728317392596b7d677e",
+      "review-final-d03/D03/detail-hem.png": "5219adddb922ac8360d1951eb3396d3b0254765e7fee3a54fd7611d3dfa316a4",
+      "review-final-d03/D03/detail-neck-shoulders.png": "724b292612e70f71b3bd4dcb3b1ead1dd15541bbd4d1f149c27e3f99410f0e7c",
+      "review-final-d03/D03/detail-sleeves.png": "11b7e8a6204306fb109ad8934f799576cc5b74f937dc1f1822495af8df6526ef",
+      "review-final-d03/D03/detail-waist.png": "ac067d6ec1307f196e3b35915d000c75b05120065acc38769bf01c78494fbe62",
+      "review-final-d03/D03/light.png": "1ca9ef2a9da25cdef8541808f7dae0d6dfc3ad076bc05cf21c4dc5bd146b90cc",
+      "review-final-d03/D03/original.png": "04b7b623eedba5dcea929dc9fa8e3307f93934dac5a6cc42933cd97fb7a403a3",
+      "review-final-d03/D03/pattern-1.png": "dae2c1e3f725ee413bfd329bfe5b58cfb81326d709985f68b611446a2df9eca2",
+      "review-final-d03/D03/pattern-2.png": "c1c515ae92fb14a965c69f75fb6606e52fc434738f4b7375742eb1f59b855d67",
+      "review-final-d03/D03/pattern-3.png": "7cd9fda9f734930350c8359aea0ea4eee932288784ae87e2d41573f8441b0f0e",
+      "review-final-d03/D03/pattern-4.png": "f11babb6aa8adbb63a54e8ba12e9fc87bc87d9947b8c844537d96be1f7147e8d",
+      "review-final-d03/D03/pattern-5.png": "23abbe602a7d67a47a16efb542b456e35b429b3d9247ab072bb42a6b770061e6",
+      "review-final-d03/D03/sheet-382c45.png": "9ea0859f907c4b03569bb3fe3b3990ee6ce9f65a48f0c16c62c668c9e4a9f284",
+      "review-final-d03/D03/sheet-c9e9f4.png": "4000159e2f252d63707d5d445f70c404c07e59a995ce51ff7a07fa253886720f",
+      "review-final-d03/D03/sheet-ffffff.png": "5819320f77da43df17cf8a72cffe1c8b503d59132daec864a43450d487038f6b"
+    },
+    "checks": {
+      "style": "pass",
+      "fit": "pass",
+      "layering": "pass",
+      "fixed_colors": "pass",
+      "thumbnail": "pass"
+    }
+  }
+}

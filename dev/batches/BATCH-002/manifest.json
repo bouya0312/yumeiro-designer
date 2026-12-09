@@ -1,0 +1,79 @@
+{
+  "items": [
+    {
+      "id": "T04",
+      "category": "top",
+      "label": "マジカルアイドルトップス",
+      "sources": [
+        "T04/source.png"
+      ],
+      "thumbnail": "T04/thumb.png",
+      "layers": [
+        {
+          "role": "front",
+          "origin": [
+            315,
+            445
+          ],
+          "art": "T04/art.png",
+          "mask": "T04/mask.png"
+        }
+      ]
+    },
+    {
+      "id": "B04",
+      "category": "bottom",
+      "label": "スターティアードスカート",
+      "sources": [
+        "B04/source.png"
+      ],
+      "thumbnail": "B04/thumb.png",
+      "layers": [
+        {
+          "role": "front",
+          "origin": [
+            270,
+            834
+          ],
+          "art": "B04/art.png",
+          "mask": "B04/mask.png"
+        }
+      ]
+    },
+    {
+      "id": "D03",
+      "category": "dress",
+      "label": "フラワーサンシャインワンピース",
+      "sources": [
+        "D03/source.png"
+      ],
+      "thumbnail": "D03/thumb.png",
+      "layers": [
+        {
+          "role": "front",
+          "origin": [
+            250,
+            445
+          ],
+          "art": "D03/art.png",
+          "mask": "D03/mask.png"
+        }
+      ]
+    }
+  ],
+  "coordinates": [
+    {
+      "label": "マジカルアイドルコーデ",
+      "items": {
+        "top": "T04",
+        "bottom": "B04"
+      }
+    },
+    {
+      "label": "フラワーサンシャインコーデ",
+      "items": {
+        "dress": "D03"
+      }
+    }
+  ]
+}
