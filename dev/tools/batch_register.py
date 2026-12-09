@@ -45,7 +45,10 @@ def review_valid(root,item,verdict,engine):
         if type(attempt) is not int or attempt < 1:
             return False
         if attempt > 3:
-            history = json.loads(safe_file(root, "history.json").read_text(encoding="utf-8"))[item["id"]]
+            history_path = (root / "history.json").resolve()
+            if not history_path.is_relative_to(root.resolve()):
+                return False
+            history = json.loads(history_path.read_text(encoding="utf-8"))[item["id"]]
             if [row["revision"] for row in history] != list(range(attempt)):
                 return False
             if history[-1]["verdict"] != "pass" or any(
@@ -79,9 +82,12 @@ def prepare(dev,manifest_path,output,review_path=None):
     files={}
     registered=[]
     for item,result in zip(manifest["items"],report["items"]):
-        if result["errors"]: continue
         ident=item["id"];category=item["category"]
-        if review_path and not review_valid(root,item,reviews.get(ident,{}),engine):
+        verdict = reviews.get(ident, {})
+        if review_path and verdict.get("verdict") == "pass":
+            if result["errors"] or not review_valid(root,item,verdict,engine):
+                raise ValueError(f"Approved candidate did not pass the evidence gate: {ident}")
+        elif review_path or result["errors"]:
             continue
         items=catalog["categories"][category]
         index=len(items)

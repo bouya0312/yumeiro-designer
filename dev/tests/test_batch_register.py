@@ -46,6 +46,16 @@ class RegisterTest(unittest.TestCase):
         verdict={"verdict":"pass","files":fingerprint(self.candidate,self.items[0]),"metadata":metadata_hash(self.items[0]),"engine":digest(self.dev/"js/game.js"),"checks":dict.fromkeys(CHECKS,"pass"),"reviewer":"test fixture only","notes":"synthetic test","attempt":1,"evidence":evidence}
         reviews.write_text(json.dumps({"T04":verdict}))
         self.assertEqual(len(prepare(self.dev,self.manifest,self.root/"stage",reviews)),1)
+        verdict["attempt"]=4
+        reviews.write_text(json.dumps({"T04":verdict}))
+        with self.assertRaises(ValueError):
+            prepare(self.dev,self.manifest,self.root/"extra-unrecorded",reviews)
+        history=[{"revision":i,"verdict":"fail"} for i in range(3)]
+        history.append({"revision":3,"verdict":"pass","extra_revision_reason":"fixture"})
+        (self.candidate/"history.json").write_text(json.dumps({"T04":history}))
+        self.assertEqual(len(prepare(self.dev,self.manifest,self.root/"extra-recorded",reviews)),1)
+        verdict["attempt"]=1
+        reviews.write_text(json.dumps({"T04":verdict}))
         self.items[0]["layers"][0]["origin"]=[1,0];self.write()
         with self.assertRaises(ValueError):prepare(self.dev,self.manifest,self.root/"changed",reviews)
         self.items[0]["layers"][0]["origin"]=[0,0];self.write()
