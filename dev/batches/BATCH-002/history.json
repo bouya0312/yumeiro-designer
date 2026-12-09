@@ -109,6 +109,19 @@
         "source.png": "38aaf3099e98229688bd09ed4a90f47df76167188f2a547094b098cbcf96669a",
         "thumb.png": "957be84e1d8ce7bacd148a8be585db09476ddefbfd2e532d36acf2e93e628fc4"
       }
+    },
+    {
+      "revision": 9,
+      "verdict": "pass",
+      "final_verdict": "pass",
+      "notes": "襟の金縁の膨らみと肩の折り目をなだらかにし、縫い目に続く白パフ袖を確認。袖口内側の金縁の二重見えを抑えた。元色・明暗・チェックで肌、金具と白袖を保持。",
+      "extra_revision_reason": "実機で指摘された変形の歪みを、原本からの再フィットと脇の局所補正で改善できる見込みがあった。",
+      "sha256": {
+        "art.png": "ec1c44987fe4b001d1a101f032163b15398e09e8fbf912e1138d7960b6af694d",
+        "mask.png": "b17b6f0079df9720ce50924e60c504472578ffc95b57f10dd5b1ae1314e5ecbd",
+        "source.png": "38aaf3099e98229688bd09ed4a90f47df76167188f2a547094b098cbcf96669a",
+        "thumb.png": "a114cef71dd44acf4740f77318ebe88cc0b214db8da1b76dd05567a39fcedef0"
+      }
     }
   ],
   "B04": [
@@ -234,6 +247,19 @@
         "mask.png": "e28152926e7adcdcb4f5cf6a93a1130bb130baeb2ba451ef5534fb2f09c04f35",
         "source.png": "324431cbd68cb3a0dc5e9ae25b7f50c15267539f9f5c61983bc56fe70259f82a",
         "thumb.png": "2daa027001027072d51602c47a72d028c09f84fa4209c6f2dda921d9ef8eb9ea"
+      }
+    },
+    {
+      "revision": 9,
+      "verdict": "pass",
+      "final_verdict": "pass",
+      "notes": "角襟の立ち上がりと肩の折り目の間の急な曲がりを緩和。袖口と脇の輪郭を確認。元色・明暗・チェックで肌、金具、花を保持。",
+      "extra_revision_reason": "実機で指摘された変形の歪みを、原本からの再フィットと脇の局所補正で改善できる見込みがあった。",
+      "sha256": {
+        "art.png": "9424d017604f5741c188c72c4f79ea8214bfaeb9ff1ba321d025d32f746dc243",
+        "mask.png": "95a540cb515f2847fadbf537429d1b49fc0b61d41b7bcf0852661a06c4064c61",
+        "source.png": "324431cbd68cb3a0dc5e9ae25b7f50c15267539f9f5c61983bc56fe70259f82a",
+        "thumb.png": "fa525c9e36fc97bc59071aa1f4d2be54de50fd7d92f668dc6ec2407525aecd41"
       }
     }
   ]

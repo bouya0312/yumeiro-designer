@@ -95,18 +95,18 @@ def tint_mask(art, ident):
 def fit_shoulders(art, origin, ident):
     """Lower the sleeve caps to the fixed shoulders and blend into the puffs."""
     bx, by = origin
-    last = 625-by
+    last = 663-by
     crop = art.crop((0, 0, art.width, last))
     y, x = np.indices((crop.height, crop.width), dtype=np.float32)
     across = np.minimum(x+bx, 1200-x-bx)
-    landmarks = [345, 385, 410, 430, 450, 470, 490, 505, 520, 534]
+    landmarks = [315, 355, 390, 425, 455, 480, 500, 520, 546]
     if ident == 'T04':
-        drops = [0, 6, 22, 38, 39, 43, 42, 36, 8, 0]
+        drops = [2, 12, 26, 36, 41, 40, 34, 20, 0]
     else:
-        drops = [0, 3, 8, 27, 51, 56, 51, 29, 8, 0]
+        drops = [0, 5, 13, 31, 49, 52, 43, 17, 0]
     shift = PchipInterpolator(landmarks, drops)(np.clip(across, landmarks[0], landmarks[-1]))
     # Use the inverse map so the upper fabric moves down and the cuff stays fixed.
-    source_y = y-shift*(1-ramp(y+by, 510, 624))
+    source_y = y-shift*(1-ramp(y+by, 493, 662))
     art.paste(sample(crop, x, source_y), (0, 0))
 
 
@@ -140,8 +140,13 @@ def fit_cuffs(art, origin, ident):
     local_x = x-bx
     torso_x = center+(local_x-center)*(1-.095*blend[:,None])
     torso = np.array(sample(strip, torso_x, y))
+    base = Image.open(BASE).convert('RGBA')
+    base_strip = np.asarray(base.crop((bx-109, levels[0]-61, bx+art.width-109, levels[-1]-61)))
+    r,g,b,a = base_strip.astype(np.int16).transpose(2,0,1)
+    backing = (b>r+6)&(b>g+15)&(a>127)
+    backing = binary_dilation(backing, iterations=2)
     inside = ramp(x, 435, 454)*(1-ramp(x, 746, 765))
-    torso[:,:,3] = np.rint(torso[:,:,3]*inside)
+    torso[:,:,3] = np.rint(torso[:,:,3]*inside*backing)
     merged = Image.fromarray(torso)
     merged.alpha_composite(cuff)
     art.paste(merged, box[:2])

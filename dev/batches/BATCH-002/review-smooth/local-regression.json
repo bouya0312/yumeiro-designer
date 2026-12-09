@@ -1,0 +1,36 @@
+{
+  "T04": {
+    "underarm_purple_pixels_before_after": [
+      0,
+      0
+    ],
+    "shoulder_heights_before_after": [
+      [
+        528,
+        528
+      ],
+      [
+        525,
+        526
+      ]
+    ],
+    "unchanged_art_at_or_below_y": 734
+  },
+  "D03": {
+    "underarm_purple_pixels_before_after": [
+      0,
+      0
+    ],
+    "shoulder_heights_before_after": [
+      [
+        522,
+        522
+      ],
+      [
+        516,
+        516
+      ]
+    ],
+    "unchanged_art_at_or_below_y": 760
+  }
+}
