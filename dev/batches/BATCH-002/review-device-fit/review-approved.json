@@ -1,0 +1,122 @@
+{
+  "T04": {
+    "verdict": "pass",
+    "files": {
+      "T04/art.png": "cbf49c8b1f3042863a036f0d7e6f1ca9820472c5f6e92d5e97865fbf12e553cb",
+      "T04/mask.png": "08b76484af4f826bfb4293f1091ac0d18ed792b7881f44f1e8f26a2fa1c1721e",
+      "T04/source.png": "38aaf3099e98229688bd09ed4a90f47df76167188f2a547094b098cbcf96669a",
+      "T04/thumb.png": "8945ed37ba5de58ba316098df4e351be84f15c7140f1e08f303859b71ac915fa"
+    },
+    "metadata": "40590a0849fd088e076853aad0b2a0c16f2d065fa56cc36fdbfa2f60f1800394",
+    "engine": "a7f6bf2ceb98d297161c6fa99b337d04e0adff9f94c6f81d2ead30c7aa0e90ca",
+    "attempt": 4,
+    "reviewer": "Codex",
+    "notes": "襟の開口に胸元をつなげ、背中側の布が見えた箇所を除去。左右の絞りを広げて腕幅を覆い、脇の露出を解消。白袖、金具と肌を保持。",
+    "evidence": {
+      "review-device-fit/T04/dark.png": "27b700f7eb9395d1b2b6550da347b98724c22879e764196a536889ff4c00fcef",
+      "review-device-fit/T04/detail-feet.png": "927aed77e99f7585e02f5986a2c887ca00e864c3ef1f65f7c0b90ae7b8c15560",
+      "review-device-fit/T04/detail-hair.png": "bf45c7a26e39370da64ed87b0ca3e4a223757a48f6da5c3573ea7d6998fe1a0f",
+      "review-device-fit/T04/detail-hem.png": "4678c914016830b53f42e5d7d862df52e4df2fae13a993321e1a54ca982a9e44",
+      "review-device-fit/T04/detail-neck-shoulders.png": "2ece45e1488981b331e107624db3d05714ba08efbd8799363b87b985a9b4fedf",
+      "review-device-fit/T04/detail-sleeves.png": "f95ed75b7224f1398728855ec3bbd59a6d10e9173637f137d3051fad55a9382d",
+      "review-device-fit/T04/detail-waist.png": "38b8461fe955be83aa9721cb77661a75f066ec80a712a517c6260f3757b7317b",
+      "review-device-fit/T04/light.png": "673e2d5a2358e5bdb8257cca8858cff0708398f2911a0027bc46bc39db1afc58",
+      "review-device-fit/T04/original.png": "d03a77d2425d3c0511198f77e078cfad9ae584a5f9a96c529eae0b79d2cda055",
+      "review-device-fit/T04/pattern-1.png": "c0fed852c4cb3e68fb142fa9618c191fbf457e92e0dced0fef58522f1ebb0edf",
+      "review-device-fit/T04/pattern-2.png": "220945143c2846465b1a6756fad84f7ed6b84112ea8212f12c3c6666fb0b95d7",
+      "review-device-fit/T04/pattern-3.png": "53e1577c9bc7439ba4d28f1c12aefa562589a0141a1e82910193976bfe356ab7",
+      "review-device-fit/T04/pattern-4.png": "c76454a5244acc424f5af3b0fd7c83953799800998f85f4d4877e19d211016bf",
+      "review-device-fit/T04/pattern-5.png": "5bd5c9b4a6c00ae46ff8a9c961ee2ea088a3fbedb7f954305b4b7c0a06399104",
+      "review-device-fit/T04/sheet-382c45.png": "1f2cf750d402237f1817eea5adc88df13c556fad8256d32d586dc4e0e35da2f3",
+      "review-device-fit/T04/sheet-c9e9f4.png": "e15439c9ac6e84159dfffe4bfa19728c423803235f798f65fb149a3e13cff956",
+      "review-device-fit/T04/sheet-ffffff.png": "016a30196b23322e50afabe7f09cad19ef16e65caed4e6d044baa185579ef670"
+    },
+    "checks": {
+      "style": "pass",
+      "fit": "pass",
+      "layering": "pass",
+      "fixed_colors": "pass",
+      "thumbnail": "pass"
+    }
+  },
+  "B04": {
+    "verdict": "pass",
+    "files": {
+      "B04/art.png": "35f1c64a44e277ff4402beb853007e72ae7e2f19433ccde1561e181956113f8c",
+      "B04/mask.png": "bb430967637026cea617fb1c292df20c27f0135a043940eb0d6a7bab062ee6fa",
+      "B04/source.png": "cbdeadce4001379090bc550f803e3571f737f05b2de5c40745e4d10a4eb18fb9",
+      "B04/thumb.png": "e40907bcd187d816c6b6ec7f3cfdfae44f1f844e8b3da0a760f963de33e19248"
+    },
+    "metadata": "b81ff7e9481d525d2d8707a6e65be7b042149ba0f3aaa27e7bb60fbaa8c3d3a1",
+    "engine": "a7f6bf2ceb98d297161c6fa99b337d04e0adff9f94c6f81d2ead30c7aa0e90ca",
+    "attempt": 1,
+    "reviewer": "Codex",
+    "notes": "T04と既存トップスとの腰の重なり、段フリルと裾を確認。明暗・柄変更でアイボリーと星の色を保持。",
+    "evidence": {
+      "review/B04/dark.png": "d8380965a3bbd335e17d433a036510659977f394ab94dc5b1254859f9f77caa5",
+      "review/B04/detail-feet.png": "927aed77e99f7585e02f5986a2c887ca00e864c3ef1f65f7c0b90ae7b8c15560",
+      "review/B04/detail-hair.png": "bb290f489d42adcf80a94335848ae43a02aa4a9f994880186650ef54d121f359",
+      "review/B04/detail-hem.png": "c710488b0918804b8e1a97e904271343e2b393ce26bf85859269ab7ba25b1eee",
+      "review/B04/detail-neck-shoulders.png": "07f392add1e6c796ac7ba3890fd8978dcbbbce8a751d9dad35e4572955b1ad1d",
+      "review/B04/detail-sleeves.png": "8e0d3abd95511f8e41d3b353d5458519bd3c334c3ce27ab04e54884dc6f4338e",
+      "review/B04/detail-waist.png": "8b87ba975d052aad3e05d46472e6ddfebffdb6fa66e7197c25a7f6e5cf5243cc",
+      "review/B04/light.png": "2f0081acd320c27a829495a6a3dfe71b9e87cf877b6b04aa95b1c1ae45bf153f",
+      "review/B04/original.png": "59cfcdb555168dcdc11db1f174187e6203ad8347e8fa1402e3643d12216eea7d",
+      "review/B04/pattern-1.png": "c7da2b9d934a5f66166670241c27b99065cc01189cdb3682ab6d2603f259d19e",
+      "review/B04/pattern-2.png": "d401f331aae7befe47fe0095f31c3b0f44bd535d17f42c6ae2f4ea57dfc12d3a",
+      "review/B04/pattern-3.png": "a50424f3dcb839c9f44beb45b297b2c6e6d023593c091e233acc15cc5eed4bfb",
+      "review/B04/pattern-4.png": "63dbaea2bcd3634ff8b31534ca6d84d4f019f9b8258e92993aab09d1b5e0f177",
+      "review/B04/pattern-5.png": "ca50d443cbabf4cf92dcaa9f4b18725eead085b0554094077baf7067e70d831e",
+      "review/B04/sheet-382c45.png": "f1d3b61efb9faefba4c64e19c4151ce75308701b90aa00ed0b6943601fc77537",
+      "review/B04/sheet-c9e9f4.png": "cd94ddfd800b099c353a33e17ad6f1cd2fa513bc55a39c8e8e44690c203d7da8",
+      "review/B04/sheet-ffffff.png": "98242fbb2eaa2a9bfa11a7420e341d19c0846e9aeb7b0faa5c37d6197363f529"
+    },
+    "checks": {
+      "style": "pass",
+      "fit": "pass",
+      "layering": "pass",
+      "fixed_colors": "pass",
+      "thumbnail": "pass"
+    }
+  },
+  "D03": {
+    "verdict": "pass",
+    "files": {
+      "D03/art.png": "4d5cc5418fad15ccc6781a4fa2d4155f0bd6c41fd0161f87644cd1c06462eb65",
+      "D03/mask.png": "d435dfe8149ed566ae303c0e9cb04136b720f47adf46f617c0c6327701d53b0e",
+      "D03/source.png": "324431cbd68cb3a0dc5e9ae25b7f50c15267539f9f5c61983bc56fe70259f82a",
+      "D03/thumb.png": "5a208f2cda42edb3526c4cd2acb414d5d19fe5e81efbc2aed01f8f674b5b2511"
+    },
+    "metadata": "4d98872dded812597120d8912164440e1f19bc4b9a28e7dd4628905c8a42cac1",
+    "engine": "a7f6bf2ceb98d297161c6fa99b337d04e0adff9f94c6f81d2ead30c7aa0e90ca",
+    "attempt": 6,
+    "reviewer": "Codex",
+    "notes": "首から鎖骨周りが角襟の内側につながり、手前の縁取りが自然に重なる。左右の袖口を広げ、脇からの紫の露出を解消。花、金具、肌を保持。",
+    "evidence": {
+      "review-device-fit/D03/dark.png": "4f6386b30b852667540abbb592a7f818ff02c610e4411acdca4abbe594721f85",
+      "review-device-fit/D03/detail-feet.png": "927aed77e99f7585e02f5986a2c887ca00e864c3ef1f65f7c0b90ae7b8c15560",
+      "review-device-fit/D03/detail-hair.png": "17706dec17279c009adc004ab1e081cf8d22fde0e0995d1addd015eeb5643e98",
+      "review-device-fit/D03/detail-hem.png": "5219adddb922ac8360d1951eb3396d3b0254765e7fee3a54fd7611d3dfa316a4",
+      "review-device-fit/D03/detail-neck-shoulders.png": "3c9e387ed1fe117f5fefd24bc991c30c155476795774068ae2f52103bd05ce13",
+      "review-device-fit/D03/detail-sleeves.png": "20d08315e6f2bccf3b68a20d5d46545a5c9aeb9b6c3bf058a3c35e69c677ac88",
+      "review-device-fit/D03/detail-waist.png": "d94eb32a85c63bfcc6d68c2e65e402b1b8b61815d1bbaf18a629c913ad73a8e7",
+      "review-device-fit/D03/light.png": "0dac750efc8a0786d8fe969955250ace2e409b29a1a155d509fbf5062aa236e5",
+      "review-device-fit/D03/original.png": "bd5a2fbc8516175ec790f5b1ed1be6f5029f7c659ea4cf313ce75401f616692b",
+      "review-device-fit/D03/pattern-1.png": "e16941db44db3400493d01d8c80e58073ecdb995e39dd0490e9c77206cffdc4e",
+      "review-device-fit/D03/pattern-2.png": "32e05e10e7db06f97005fbfc27baab548ab16eb4a09ccac3d6c4b1006b667b96",
+      "review-device-fit/D03/pattern-3.png": "5d611fc9edd93274f76ee7758b8235a214bbb9a4d76dc7ccd97f2861c1634941",
+      "review-device-fit/D03/pattern-4.png": "b562644adb90ae4440d09e881038fde812000ddfd76f3eecd7d850baff07eefc",
+      "review-device-fit/D03/pattern-5.png": "1cb90a2e3b87cceef1eb89a9e30c9789fb9bd6ec60c1f49d2803e6b704ece23b",
+      "review-device-fit/D03/sheet-382c45.png": "dd0f7e800ec5c7f009c0638275b13c36574a18b2bba4f0a8f32ec47474287faf",
+      "review-device-fit/D03/sheet-c9e9f4.png": "0291e04557f341210e17b7eaa1df44ff9c9c38016dbe1adfaffbd2d7f7a0b1ee",
+      "review-device-fit/D03/sheet-ffffff.png": "31c2da0e9c65fe57cde3746be3c59da2a4a61595404790275ac32e7c69b4fbc9"
+    },
+    "checks": {
+      "style": "pass",
+      "fit": "pass",
+      "layering": "pass",
+      "fixed_colors": "pass",
+      "thumbnail": "pass"
+    }
+  }
+}

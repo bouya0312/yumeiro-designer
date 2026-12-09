@@ -23,6 +23,31 @@
       },
       "final_verdict": "pass",
       "final_review": "首を襟の奥と手前の間に配置。左右肩・脇・袖口と既存スカートとの腰の重なりを確認。白袖、襟、金具、肌を保持。"
+    },
+    {
+      "revision": 2,
+      "verdict": "fail",
+      "notes": "実機指摘を受け、襟の開口と袖口を再フィット。試作の原寸で脇に素体側の紫が見えるため再調整。",
+      "extra_revision_reason": "実機で確認された襟・腕との接続は既存素材の局所補正で改善できると判断。",
+      "sha256": {
+        "art.png": "e00ca5b076dfdd126623faccc0b0a07922cb9beab941df6613e75574141664ba",
+        "mask.png": "2607db9fd0034d82e911adef3224c785fc576e7d0397e34fab934505163b40dd",
+        "source.png": "38aaf3099e98229688bd09ed4a90f47df76167188f2a547094b098cbcf96669a",
+        "thumb.png": "1de279a605128e24bde355ae40d4ed1b87efbfe053137d23657c010bc4b8fc49"
+      }
+    },
+    {
+      "revision": 3,
+      "verdict": "pass",
+      "final_verdict": "pass",
+      "notes": "襟の開口に胸元をつなげ、背中側の布が見えた箇所を除去。左右の絞りを広げて腕幅を覆い、脇の露出を解消。白袖、金具と肌を保持。",
+      "extra_revision_reason": "原寸試作で残った袖口と胴の接続を局所的に修正でき、他の部位と装飾を保持できる見込みがあった。",
+      "sha256": {
+        "art.png": "cbf49c8b1f3042863a036f0d7e6f1ca9820472c5f6e92d5e97865fbf12e553cb",
+        "mask.png": "08b76484af4f826bfb4293f1091ac0d18ed792b7881f44f1e8f26a2fa1c1721e",
+        "source.png": "38aaf3099e98229688bd09ed4a90f47df76167188f2a547094b098cbcf96669a",
+        "thumb.png": "8945ed37ba5de58ba316098df4e351be84f15c7140f1e08f303859b71ac915fa"
+      }
     }
   ],
   "B04": [
@@ -86,6 +111,31 @@
         "art.png": "0f22f86dc2105fce748348a6a8e2bc03d09f188b29e2fbc80f285f15c5700a88",
         "mask.png": "b40faae71a2ffbdc6d14756a2c59ef5304f11fedbc87472f6416074deb70c249",
         "thumb.png": "90ebc2a99cf9bc764ad969e77bb6a3513ddf54d792fa4b2aa735a642df2c8253"
+      }
+    },
+    {
+      "revision": 4,
+      "verdict": "fail",
+      "notes": "実機指摘を受け、襟の開口と袖口を再フィット。試作の原寸で脇に素体側の紫が見えるため再調整。",
+      "extra_revision_reason": "実機で確認された襟・腕との接続は既存素材の局所補正で改善できると判断。",
+      "sha256": {
+        "art.png": "c88fbe41db2ad9c1b01155694add291c83bf4500ca0dcd17b899713c78e8ccb8",
+        "mask.png": "10a1cf0427fc8a84644ae48b05048bc3248ceda92bde7d47d00b332a2c05e2ad",
+        "source.png": "324431cbd68cb3a0dc5e9ae25b7f50c15267539f9f5c61983bc56fe70259f82a",
+        "thumb.png": "8be9d8d68ea275bc3c957c081ee80469cf6ae97e588bf28cc98224e2e171c621"
+      }
+    },
+    {
+      "revision": 5,
+      "verdict": "pass",
+      "final_verdict": "pass",
+      "notes": "首から鎖骨周りが角襟の内側につながり、手前の縁取りが自然に重なる。左右の袖口を広げ、脇からの紫の露出を解消。花、金具、肌を保持。",
+      "extra_revision_reason": "原寸試作で残った袖口と胴の接続を局所的に修正でき、他の部位と装飾を保持できる見込みがあった。",
+      "sha256": {
+        "art.png": "4d5cc5418fad15ccc6781a4fa2d4155f0bd6c41fd0161f87644cd1c06462eb65",
+        "mask.png": "d435dfe8149ed566ae303c0e9cb04136b720f47adf46f617c0c6327701d53b0e",
+        "source.png": "324431cbd68cb3a0dc5e9ae25b7f50c15267539f9f5c61983bc56fe70259f82a",
+        "thumb.png": "5a208f2cda42edb3526c4cd2acb414d5d19fe5e81efbc2aed01f8f674b5b2511"
       }
     }
   ]

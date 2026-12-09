@@ -4,6 +4,7 @@ from pathlib import Path
 
 import numpy as np
 from PIL import Image
+from scipy.interpolate import PchipInterpolator
 from scipy.ndimage import binary_dilation, gaussian_filter, label, map_coordinates
 
 ROOT = Path(__file__).resolve().parent
@@ -91,37 +92,79 @@ def tint_mask(art, ident):
     return Image.fromarray(np.rint(255*blurred*(~fixed)).astype(np.uint8))
 
 
-def finish_neck(art, mask, origin, ident):
+def fit_cuffs(art, origin, ident):
+    """Spread each cuff over both arm edges while retaining the puff above it."""
     bx, by = origin
-    left, right, top, height = (554, 643, 445, 96) if ident=='T04' else (520, 684, 445, 123)
-    y = np.arange(top,top+height)[:,None]
+    if ident == 'T04':
+        levels, strength = [625, 648, 665, 704, 724, 734], [0, .5, 1, 1, .9, 0]
+        landmarks = [315, 350, 365, 431, 477, 540]
+        shifts = [0, 4, 15, 31, 0, 0]
+    else:
+        levels, strength = [650, 675, 695, 725, 746, 760], [0, .4, 1, 1, .95, 0]
+        landmarks = [250, 340, 387, 445, 482, 540]
+        shifts = [0, -3, -13, 24, 2, 0]
+    last = levels[-1] - by
+    first = levels[0] - by
+    box = (0, first, art.width, last)
+    strip = art.crop(box)
+    x = np.arange(art.width) + bx
+    anchors = np.array([*landmarks, *(1200-v for v in reversed(landmarks))])
+    shift = np.array([*shifts, *(-v for v in reversed(shifts))])
+    blend = PchipInterpolator(levels, strength)(np.arange(levels[0], levels[-1]))
+    source_x = np.stack([np.interp(x, anchors + t*shift, anchors) - bx for t in blend])
+    # Pixels beyond the rightmost landmark are outside the left/right warp.
+    source_x[:, x>anchors[-1]] = x[x>anchors[-1]] - bx
+    y = np.broadcast_to(np.arange(strip.height)[:, None], source_x.shape)
+    cuff = sample(strip, source_x, y)
+    # Keep the bodice behind the widened cuffs. Fit its outer side independently
+    # so the base underlayer cannot peek through the cuff/bodice junction.
+    center = 600-bx
+    local_x = x-bx
+    torso_x = center+(local_x-center)*(1-.095*blend[:,None])
+    torso = np.array(sample(strip, torso_x, y))
+    inside = ramp(x, 435, 454)*(1-ramp(x, 746, 765))
+    torso[:,:,3] = np.rint(torso[:,:,3]*inside)
+    merged = Image.fromarray(torso)
+    merged.alpha_composite(cuff)
+    art.paste(merged, box[:2])
+
+
+def finish_neck(art, mask, origin, ident):
+    """Fit the open neckline with skin from the unchanged fixed base."""
+    bx, by = origin
+    left, right, top = 490, 711, 445
+    if ident == 'T04':
+        trace_y = [445, 473, 483, 495, 505, 514, 523, 529, 534]
+        trace_x = [506, 506, 510, 517, 527, 540, 558, 579, 600]
+    else:
+        trace_y = [445, 468, 490, 515, 536, 550, 558, 562, 564]
+        trace_x = [497, 499, 505, 510, 516, 520, 528, 545, 600]
+    bottom = trace_y[-1]+1
+    y = np.arange(top,bottom)[:,None]
     x = np.arange(left,right)
+    opening_left = PchipInterpolator(trace_y, trace_x)(np.clip(y, top, trace_y[-1]))
+    coverage = ramp(x-opening_left, -1, 1.2)*ramp(1200-opening_left-x, -1, 1.2)
     base = Image.open(BASE).convert('RGBA')
-    skin = np.array(base.crop((left-109,top-61,right-109,top+height-61)))
+    skin = np.array(base.crop((left-109,top-61,right-109,bottom-61)))
+    r,g,b = skin[:,:,:3].astype(np.int16).transpose(2,0,1)
     chin = np.interp(x,[554,565,580,597,604,620,633,642],[447,451,457,463,462,457,451,448])
-    skin[y<chin] = 0
+    skin[(y<chin)|(r<=b)|(r<=g)] = 0
+
     output = Image.new('RGBA',(art.width,art.height+by-top))
-    layer = Image.fromarray(skin)
-    output.alpha_composite(layer,(left-bx,0))
-    output.alpha_composite(art,(0,by-top))
+    output.paste(art,(0,by-top))
     tint = Image.new('L',output.size)
     tint.paste(mask,(0,by-top))
-    if ident=='T04':
-        front = np.interp(x,[554,568,584,600,616,631,642],[520,524,528,531,529,525,521])
-        sides = ramp(x,554,557)*(1-ramp(x,639,642))
-        extended = np.broadcast_to(skin[49:50].copy(),skin[55:].shape).copy()
-        shadow = np.maximum(y[55:]-523,0)*0.6
-        extended[:,:,:3] = np.clip(extended[:,:,:3]-shadow[:,:,None],0,255)
-        skin[55:] = extended
-    else:
-        front = np.interp(x,[520,528,536,547,653,667,676,683],[521,548,558,561,561,558,548,523])
-        sides = ramp(x,520,528)*(1-ramp(x,675,683))
-    coverage = sides*ramp(y,466,473)*(1-ramp(y-front,-2,1))
+    box = (left-bx,0,right-bx,bottom-top)
+    collar = np.array(output.crop(box))
+    # Cut away the visible interior panel, then occlude the rear rim with the
+    # neck and upper chest. The front trim remains outside this cutout.
+    collar[:,:,3] = np.rint(collar[:,:,3]*(1-coverage))
     skin[:,:,3] = np.rint(skin[:,:,3]*coverage)
-    output.alpha_composite(Image.fromarray(skin),(left-bx,0))
-    box = (left-bx,0,right-bx,height)
+    interior = Image.fromarray(skin)
+    interior.alpha_composite(Image.fromarray(collar))
+    output.paste(interior,box[:2])
     weights = np.array(tint.crop(box))
-    weights[skin[:,:,3]>0] = 0
+    weights[(coverage>0)&((skin[:,:,3]>0)|(collar[:,:,3]<175))] = 0
     tint.paste(Image.fromarray(weights),box[:2])
     return output,tint,[bx,top]
 
@@ -131,6 +174,8 @@ def main():
     for ident,(category,name,origin,size) in ITEMS.items():
         folder=ROOT/ident
         art=fit(clean(folder/'source.png'),size,ident)
+        if category!='bottom':
+            fit_cuffs(art,origin,ident)
         mask=tint_mask(art,ident)
         if category!='bottom':
             art,mask,origin=finish_neck(art,mask,origin,ident)
